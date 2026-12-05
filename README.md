@@ -7,8 +7,6 @@
 Estudio Ingeniería en Computación e Informática en la UCN, en Antofagasta. Hago apps completas: backend, web, móvil y
 modelos de datos. Trabajo a diario con agentes de IA y armo mis propias herramientas para coordinarlos.
 
-**Busco práctica para enero y febrero de 2027.**
-
 <br>
 
 <a href="https://sinleeke.github.io"><img src="img/btn-portafolio.png" height="45" alt="Portafolio"></a>&nbsp;
