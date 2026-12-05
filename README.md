@@ -90,13 +90,14 @@ vuelve a dibujar todas las noches: Clawd clava el ladrillo de hoy, y si llevo do
 
 ## Con qué trabajo
 
-| | |
-|---|---|
-| Lenguajes | Python, Java, C++, TypeScript, SQL |
-| Web | React, Tailwind, ASP.NET Core, FastAPI, Express, JWT |
-| Móvil | React Native, Expo, TanStack Query, Reanimated |
-| Datos | PostgreSQL, SQLite, Oracle PL/SQL, web scraping, XGBoost, Monte Carlo |
-| IA y agentes | Claude Code, Codex y Antigravity: orquestación de agentes, [skills propias](https://github.com/SinLeeke/skills), hooks |
-| Herramientas | Git, Docker, Linux, Postman, Playwright |
+<div align="center">
+<img src="img/caja.gif" width="828" alt="Clawd saca de su caja de herramientas: Python, Java, C++, TypeScript y SQL; React, Tailwind, ASP.NET Core, FastAPI, Express y JWT; React Native, Expo, TanStack Query y Reanimated; PostgreSQL, SQLite, PL/SQL, scraping, XGBoost y Monte Carlo; Claude Code, Codex, Antigravity, skills y hooks; Git, Docker, Linux, Postman y Playwright">
+
+<br><br>
+
+<img src="https://skillicons.dev/icons?i=python,java,cpp,ts,react,tailwind,dotnet,fastapi,express,postgres,sqlite,docker,linux,git,postman&perline=15" alt="Íconos de Python, Java, C++, TypeScript, React, Tailwind, .NET, FastAPI, Express, PostgreSQL, SQLite, Docker, Linux, Git y Postman">
+
+<sub>[Mis skills para agentes de IA](https://github.com/SinLeeke/skills)</sub>
+</div>
 
 <sub>Las escenas están dibujadas en código, píxel por píxel: [`fuente/`](fuente). Clawd es la mascota de Claude Code, de Anthropic.</sub>
