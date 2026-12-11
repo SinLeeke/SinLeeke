@@ -1,13 +1,16 @@
-"""Caja de herramientas: Atacamito saca cada tecnología de la caja y la lanza a su categoría.
+"""Caja de herramientas: Juan, en chibi de anime, mete la cabeza en su bolso del gimnasio y saca a la desesperada
+cada tecnología (que vuela a su categoría) revuelta con los guantes, el bucal, las espinilleras, el gi y la cinta.
+Cuando no queda nada sale despeinado, se arregla el pelo y levanta el pulgar: ¡LISTO!
 
-Uso: python fuente/caja.py [--hoja]  -> img/caja-atacamito.gif (y fuente/hojas/caja.png para revisar)
+Uso: python fuente/caja.py [--hoja]  -> img/caja-juan.gif (y fuente/hojas/caja.png para revisar)
 """
 import math
 import sys
 from pathlib import Path
 from PIL import Image
-from pixel import (Lienzo, atacamito, destello, globo, guardar_gif, ancho_texto, lerp, clamp, sale, suave, rebota, resorte,
-                   mezcla, INK, BLANCO)
+from pixel import (Lienzo, Azar, destello, globo, gota, polvo, guardar_gif, ancho_texto, lerp, clamp, sale, suave, rebota,
+                   resorte, mezcla, INK, BLANCO)
+from personajes import juan, juan_cavando
 from escenas import placa, viga, motas
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -21,7 +24,12 @@ CATEGORIAS = [
     ('HERRAMIENTAS', '#89ddff', ['GIT', 'DOCKER', 'LINUX', 'POSTMAN', 'PLAYWRIGHT']),
 ]
 X_ETIQUETA, X_CHIPS, X_FIN, Y0 = 110, 168, 408, 20
-CAJA = (76, PISO - 20)  # boca de la caja
+BOCA = (28, PISO - 26)  # boca del bolso
+X_JUAN, PASO = 64, .075
+# el equipo sale mezclado con las tecnologías: (qué, en qué lanzamiento, dónde cae)
+EQUIPO = [('guante', 1, 84), ('bucal', 6, 99), ('espinillera', 11, 90), ('guante', 16, 101), ('gi', 21, 93),
+          ('cinta', 26, 88), ('espinillera', 31, 97)]
+TIROS_EQUIPO = {i for _, i, _ in EQUIPO}
 
 
 def distribuir():
@@ -41,6 +49,7 @@ def distribuir():
 
 
 CHIPS = distribuir()
+TIRO = [j for j in range(len(CHIPS) + 7) if j not in {1, 6, 11, 16, 21, 26, 31}][:len(CHIPS)]
 
 
 def chip(L, x, y, w, texto, col, k=1.0, foco=0.0):
@@ -75,7 +84,7 @@ def escena(t):
     placa(L, 'CAJA DE HERRAMIENTAS', '#f2c14e')
     motas(L, t, D, 14, 6, 26, PISO - 6)
 
-    fin_lanzar = .35 + len(CHIPS) * .075
+    fin_lanzar = .35 + (len(CHIPS) + len(EQUIPO)) * PASO
     foco_cat = int((t - fin_lanzar - .2) / .42) if fin_lanzar + .2 < t < fin_lanzar + .2 + .42 * 6 else -1
     se_van = clamp((t - (D - .45)) / .3, 0, 1)
 
@@ -92,16 +101,16 @@ def escena(t):
     # chips: vuelan desde la caja y aterrizan en su lugar
     for i, (c, it, x, y, w) in enumerate(CHIPS):
         col = CATEGORIAS[c][1]
-        sale_t = .35 + i * .075
+        sale_t = .35 + TIRO[i] * PASO
         e = t - sale_t
         if e < 0:
             continue
         if e < .32:
             u = e / .32
-            fx, fy = lerp(CAJA[0], x + w / 2, sale(u)), lerp(CAJA[1], y + 5, u) - math.sin(u * math.pi) * 34
+            fx, fy = lerp(BOCA[0], x + w / 2, sale(u)), lerp(BOCA[1], y + 5, u) - math.sin(u * math.pi) * 40
             for j in range(4):
                 uu = max(0, u - j * .07)
-                L.rect(lerp(CAJA[0], x + w / 2, sale(uu)) - 2, lerp(CAJA[1], y + 5, uu) - math.sin(uu * math.pi) * 34 - 1,
+                L.rect(lerp(BOCA[0], x + w / 2, sale(uu)) - 2, lerp(BOCA[1], y + 5, uu) - math.sin(uu * math.pi) * 40 - 1,
                        4, 3, col, .7 - j * .17)
             L.rect(fx - 3, fy - 2, 6, 4, mezcla(col, '#ffffff', .3))
             continue
@@ -118,55 +127,162 @@ def escena(t):
         if e - .32 < .18:
             destello(L, int(x + w), int(y), 3 * (1 - (e - .32) / .18), col)
 
-    # la caja de herramientas, con la tapa abierta
-    bx, by = 56, PISO - 22
-    L.trapecio(by - 14, by, bx + 4, bx + 44, bx - 2, bx + 46, '#7a0c18')  # tapa abierta hacia atrás
-    L.rect(bx - 2, by - 14, 4, 14, '#5a0812')
-    L.rect(bx + 10, by - 6, 3, 10, '#c3cad8')  # destornillador y llave asomando
-    L.rect(bx + 9, by - 9, 5, 4, '#f2c14e')
-    L.linea(bx + 26, by + 2, bx + 32, by - 8, '#9aa3b5', 2)
-    L.disco(bx + 33, by - 9, 3, '#9aa3b5')
-    L.disco(bx + 33, by - 9, 1, '#120f1e')
-    if t < fin_lanzar:
-        L.brillo(bx + 22, by, 20, '#ffd65a', .25 + .15 * math.sin(t * 20))
-    L.rect(bx, by, 44, 22, '#b8102a')
-    L.rect(bx, by, 44, 2, '#e0323c')
-    L.rect(bx, by + 8, 44, 2, '#7a0c18')
-    L.rect(bx + 18, by + 11, 8, 4, '#c3cad8')
-    L.rect(bx + 42, by + 2, 2, 20, '#7a0c18')
-    L.rect(bx - 3, PISO - 1, 50, 1, '#000000', .4)
-
-    # Atacamito saca y lanza, después levanta el pulgar
-    x = 30
-    if t < .35:
-        atacamito(L, x, PISO, cara='normal', mira=(2, 1), der=(6, 4))
+    # el bolso del gimnasio: primero el fondo, después Juan, después el frente (así la cabeza queda adentro)
+    sacudon = math.sin(t * 40) * .8 if .35 < t < fin_lanzar else 0
+    bolso(L, 'atras', sacudon, t < fin_lanzar and t > .35)
+    p = None
+    if t < .3 or t >= D - .3:  # parado mirando el bolso (igual al principio y al final, para que el bucle cierre)
+        u = clamp(t / .3, 0, 1) if t < .3 else 0
+        juan(L, X_JUAN, PISO, t, sq=.12 * suave(u), cara='decidido' if u > .4 else 'normal', mira=(-2, 1),
+             der=(3, 12), izq=(-6, 8 - 6 * u))
+        if u > .5:
+            linea_rapida(L, X_JUAN, PISO - 50, t)
     elif t < fin_lanzar:
-        f = ((t - .35) / .075) % 1
-        der = (lerp(18, 12, f), lerp(6, -18, sale(f))) if f < .6 else (lerp(12, 18, (f - .6) / .4), lerp(-18, 6, (f - .6) / .4))
-        izq = (-6, 4 + math.sin(t * 9))
-        atacamito(L, x, PISO, der=der, izq=izq, mano_der='puno' if f < .5 else 'abierta', cara='decidido' if f < .5 else 'feliz',
-              mira=(3, -2), sq=.04 * math.sin(f * math.tau), casco=(0, -abs(math.sin(f * math.pi)) * 1.5))
-    else:
+        i = int((t - .35) / PASO)
+        f = ((t - .35) / PASO) % 1
+        arriba = (lerp(-12, 8, sale(f)), lerp(8, -26, sale(f)))
+        abajo = (-14 + math.sin(t * 50) * 2, 9)
+        manos = (arriba, abajo) if i % 2 else (abajo, arriba)
+        p = juan_cavando(L, X_JUAN + 2, PISO, t, manos=manos, patada=abs(math.sin(t * 14)), pelo=1)
+    bolso(L, 'frente', sacudon, t < fin_lanzar and t > .35)
+    if .35 < t < fin_lanzar:
+        R = Azar(int(t * FPS) * 3 + 1)
+        for _ in range(3):  # rayas de apuro y gotas que saltan
+            a = R() * math.pi - math.pi
+            L.linea(BOCA[0] + math.cos(a) * 18, BOCA[1] + math.sin(a) * 10, BOCA[0] + math.cos(a) * 26,
+                    BOCA[1] + math.sin(a) * 15, '#f6f1ea', 1, .7)
+        gota(L, X_JUAN - 16, PISO - 28, (t - .35) % .5, 40)
+        gota(L, X_JUAN - 20, PISO - 26, (t - .6) % .5, -30)
+        polvo(L, BOCA[0], BOCA[1], (t - .35) % .4, int(t / .4), 4, '#5a5068', .4, .8)
+    if fin_lanzar <= t < D - .3:
         e = t - fin_lanzar
-        if e < .45:
-            u = e / .45
-            h = 16 * math.sin(math.pi * u)
-            atacamito(L, x, PISO, h=h, sq=-.12, cara='estrellas', boca='abierta', der=(10, -18), izq=(-10, -18),
-                  mano_der='abierta', mano_izq='abierta', casco=(0, -h * .2))
-        else:
-            w = math.sin(t * 12)
-            atacamito(L, x, PISO, sq=resorte(e - .45, .2, 24, 8), cara='feliz', boca='sonrisa',
-                  der=(8 + w * 2, -16), mano_der='abierta', mira=(2, 0))
+        mira = (0, 0)
+        if e < .4:  # sale disparado del bolso, despeinado y mareado
+            u = e / .4
+            hh = 12 * math.sin(math.pi * u)
+            p = juan(L, X_JUAN, PISO, t, h=hh, sq=-.1 * math.sin(math.pi * u), cara='espiral', boca='abierta', pelo=1,
+                     sudor=1, der=(6, -14), izq=(-6, -14))
+        elif e < .85:  # jadea y se pasa la mano por el pelo
+            u = (e - .4) / .45
+            p = juan(L, X_JUAN, PISO, t, sq=resorte(e - .4, .15, 24, 8), cara='cansado', boca='jadeo',
+                     pelo=1 - u, sudor=1, izq=(-2, lerp(-18, -24, math.sin(u * math.pi))), der=(3, 12))
+        else:  # pulgar arriba hacia adelante, ojos cerrados y sonrisa: ¡LISTO!
+            k = sale(clamp((e - .85) / .15, 0, 1))
+            bob = math.sin((e - .85) * 6) * .5
+            p = juan(L, X_JUAN, PISO, t, sq=resorte(e - .85, .12, 26, 9) + bob * .02, cara='feliz',
+                     boca='abierta' if e < 1.6 else 'sonrisa', der=(lerp(3, 7, k), lerp(12, -5, k)),
+                     mano_der='pulgar' if k > .5 else 'abierta')
+            if k > .5:
+                destello(L, X_JUAN + 16, PISO - 42, 2 + (int(t * 8) % 2), '#ffffff')
             if t < D - .5:
-                globo(L, x - 24, PISO - 76, '¡TODO LISTO!', k=(e - .5) / .2, cola=26)
+                globo(L, X_JUAN - 34, PISO - 82, '¡LISTO!', k=(e - .9) / .2, cola=24)
+        if e < .3:
+            polvo(L, X_JUAN, PISO - 1, e, 21, 7, '#5a5068', .5, 1.2)
+
+    # el equipo del gimnasio vuela y cae amontonado; al final vuelve solo al bolso
+    for j, (tipo, idx, lx) in enumerate(EQUIPO):
+        sale_t = .35 + idx * PASO
+        e = t - sale_t
+        if e < 0:
+            continue
+        vuelta = clamp((t - (D - .7 + j * .04)) / .35, 0, 1)
+        if e < .5:
+            u = e / .5
+            ex, ey = lerp(BOCA[0], lx, u), lerp(BOCA[1], PISO - 3, u * u) - math.sin(u * math.pi) * 52
+            equipo(L, tipo, ex, ey, int(e * 14) % 4)
+        elif vuelta > 0:
+            u = suave(vuelta)
+            if u < 1:
+                ex, ey = lerp(lx, BOCA[0], u), lerp(PISO - 3, BOCA[1], u) - math.sin(u * math.pi) * 30
+                equipo(L, tipo, ex, ey, int(u * 6) % 4)
+        else:
+            caida = e - .5
+            ey = PISO - 3 - abs(math.sin(caida * 18)) * 5 * math.exp(-caida * 8)
+            equipo(L, tipo, lx, ey, 0)
+
     L.vineta(.25)
     return L
+
+
+def linea_rapida(L, x, y, t):
+    L.texto('!', x + 10, y - 4 - abs(math.sin(t * 20)) * 2, '#f2c14e')
+
+
+def bolso(L, parte, dx, abierto):
+    """Bolso de gimnasio de lado: negro con franja roja, manillas arriba y el cierre abierto."""
+    x0, x1, y0 = 4 + dx, 52 + dx, PISO - 24
+    if parte == 'atras':
+        for hx_ in (x0 + 14, x1 - 14):  # manillas caídas hacia atrás
+            L.linea(hx_ - 5, y0 + 2, hx_ - 3, y0 - 6, '#0c0b12', 3)
+            L.linea(hx_ - 3, y0 - 6, hx_ + 3, y0 - 6, '#0c0b12', 3)
+            L.linea(hx_ + 3, y0 - 6, hx_ + 5, y0 + 2, '#0c0b12', 3)
+        L.elipse((x0 + x1) / 2, y0 + 1, (x1 - x0) / 2 - 4, 4, '#07060a')  # la boca abierta, oscura
+        L.rect(x0 + 8, y0 - 2, x1 - x0 - 16, 1, '#8c95a8')  # cierre abierto: dientes
+        if not abierto:
+            L.rect(x0 + 12, y0 - 2, 8, 3, '#f6f3ee')  # asoma el gi
+        return
+    L.rect(x0 + 5, y0 + 1, x1 - x0 - 10, PISO - y0 - 1, '#25232f')
+    L.elipse(x0 + 6, y0 + 12, 6, 11.5, '#25232f')
+    L.elipse(x1 - 6, y0 + 12, 6, 11.5, '#1b1a24')
+    L.elipse(x1 - 6, y0 + 12, 4, 8, '#14131b')
+    L.elipse(x1 - 6, y0 + 12, 2, 4, '#d0202c')
+    L.rect(x0 + 3, y0 + 4, 2, 14, '#34313f')
+    L.rect(x0 + 6, y0 + 1, x1 - x0 - 12, 2, '#34313f')  # labio del cierre
+    L.rect(x0 + 6, y0 + 3, x1 - x0 - 12, 1, '#8c95a8')
+    L.rect(x0 + 2, y0 + 11, x1 - x0 - 10, 3, '#d0202c')  # franja roja
+    L.rect(x0 + 2, y0 + 11, x1 - x0 - 10, 1, '#ff5a64')
+    L.rect(x0 + 10, y0 + 6, 3, 3, '#34313f')  # bolsillo lateral con cierre
+    L.rect(x0 + 10, y0 + 5, 24, 1, '#3a3748')
+    L.texto('UCN', (x0 + x1) / 2 - 3, y0 + 16, '#8c95a8', 1, 'centro')
+    L.rect(x0 + 6, PISO - 2, x1 - x0 - 12, 2, '#121018')
+    L.rect(x0 - 2, PISO - 1, x1 - x0 + 4, 1, '#000000', .45)
+
+
+def equipo(L, tipo, x, y, giro=0):
+    """Lo que sale del bolso: guantes de box, bucal, espinilleras, el gi y la cinta (y = suelo del objeto)."""
+    x, y = round(x), round(y)
+    voltea = giro in (1, 2)
+    if tipo == 'guante':
+        L.elipse(x, y - 5, 5, 5, '#d0202c')
+        L.rect(x - 4, y - 9, 4, 2, '#ff6a70')
+        L.rect(x + (3 if voltea else -6), y - 6, 3, 3, '#a80f1c')  # el pulgar
+        L.rect(x - 3, y - 1, 7, 2, BLANCO)
+    elif tipo == 'bucal':
+        L.rect(x - 4, y - 4, 8, 2, '#4ab8ff')
+        L.rect(x - 4, y - 3, 1, 3, '#4ab8ff')
+        L.rect(x + 3, y - 3, 1, 3, '#4ab8ff')
+        L.rect(x - 3, y - 4, 3, 1, '#c8ecff')
+    elif tipo == 'espinillera':
+        if voltea:
+            L.rect(x - 7, y - 5, 14, 5, '#f6f3ee')
+            L.rect(x - 7, y - 5, 14, 1, '#ffffff')
+            L.rect(x - 4, y - 5, 2, 5, '#1d1b27')
+            L.rect(x + 2, y - 5, 2, 5, '#1d1b27')
+        else:
+            L.rect(x - 3, y - 13, 6, 13, '#f6f3ee')
+            L.rect(x - 3, y - 13, 1, 13, '#ffffff')
+            L.rect(x - 3, y - 10, 6, 2, '#1d1b27')
+            L.rect(x - 3, y - 4, 6, 2, '#1d1b27')
+            L.rect(x - 1, y - 7, 2, 1, '#d0202c')
+    elif tipo == 'gi':
+        w = 9 if voltea else 12
+        L.rect(x - w / 2 - 3, y - 9, w + 6, 4, '#f6f3ee')  # mangas
+        L.rect(x - w / 2, y - 10, w, 10, '#f6f3ee')
+        L.rect(x - w / 2, y - 1, w, 1, '#c9c2d2')
+        L.linea(x - 2, y - 10, x, y - 5, '#c9c2d2')
+        L.linea(x + 2, y - 10, x, y - 5, '#c9c2d2')
+        L.rect(x - w / 2, y - 5, w, 1, '#2a5ad8')
+    elif tipo == 'cinta':
+        for k in range(14):
+            yy = y - 2 - math.sin(k * .7 + giro * 1.5) * (2 if voltea else 1)
+            L.rect(x - 7 + k, yy, 1, 2, '#2a5ad8' if k < 10 else '#121018')
+        L.rect(x - 7, y - 3, 1, 2, '#7aa0ff')
 
 
 def main(hoja=False):
     n = round(D * FPS)
     cuadros = [escena(i / FPS).imagen(2) for i in range(n)]
-    guardar_gif(cuadros, RAIZ / 'img' / 'caja-atacamito.gif', FPS)
+    guardar_gif(cuadros, RAIZ / 'img' / 'caja-juan.gif', FPS)
     if hoja:
         sel = cuadros[::n // 9][:9]
         w, h = sel[0].size

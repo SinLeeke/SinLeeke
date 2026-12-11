@@ -567,7 +567,7 @@ def velo(t):
         a = math.sin(t / D * TAU * (1 + k % 2) + k) * .5
         L.foco(20 + k * 40, 0, 4, 20 + k * 40 + a * 60, FL, 30, ('#ff3b44', '#6a3aff')[k % 2], .05 + .04 * g)
     # ventana de Velo
-    wx, wy, ww, wh = 92, 12, 102, 74
+    wx, wy, ww, wh = 94, 10, 102, 80
     panel(L, wx, wy, ww, wh, '#ff3b44')
     L.rect(wx, wy, ww, 7, '#1d1a28')
     for k, c in enumerate(('#ff5f56', '#ffbd2e', '#27c93f')):
@@ -575,40 +575,40 @@ def velo(t):
     L.texto('VELO 0.9.1', wx + ww / 2, wy + 1, '#8c95a8', 1, 'centro')
     # portada del disco con un vinilo que gira
     ax, ay = wx + 5, wy + 11
-    L.degradado(ax, ay, 26, 26, ['#ff3b44', '#8a1020', '#2a0a18'])
+    L.degradado(ax, ay, 24, 24, ['#ff3b44', '#8a1020', '#2a0a18'])
     a = t * 4
-    L.disco(ax + 13, ay + 13, 9, '#0c0a12')
-    L.disco(ax + 13, ay + 13, 3, '#ff3b44')
-    L.px(ax + 13 + math.cos(a) * 6, ay + 13 + math.sin(a) * 6, '#5a5068')
-    L.px(ax + 13 + math.cos(a + 2) * 7, ay + 13 + math.sin(a + 2) * 7, '#3a3448')
-    L.texto('EN VIVO', wx + 36, wy + 12, BLANCO)
-    L.texto('SPOTIFY CONNECT', wx + 36, wy + 19, '#8c95a8')
+    L.disco(ax + 12, ay + 12, 8, '#0c0a12')
+    L.disco(ax + 12, ay + 12, 3, '#ff3b44')
+    L.px(ax + 12 + math.cos(a) * 5, ay + 12 + math.sin(a) * 5, '#5a5068')
+    L.px(ax + 12 + math.cos(a + 2) * 6, ay + 12 + math.sin(a + 2) * 6, '#3a3448')
+    L.texto('EN VIVO', wx + 34, wy + 11, BLANCO)
+    L.texto('SPOTIFY CONNECT', wx + 34, wy + 19, '#8c95a8')
     prog = t / D
-    L.rect(wx + 36, wy + 28, 60, 2, '#2a2638')
-    L.rect(wx + 36, wy + 28, 60 * prog, 2, '#ff3b44')
-    L.disco(wx + 36 + 60 * prog, wy + 29, 2, BLANCO)
+    L.rect(wx + 34, wy + 29, 58, 2, '#2a2638')
+    L.rect(wx + 34, wy + 29, 58 * prog, 2, '#ff3b44')
+    L.rect(wx + 33 + 58 * prog, wy + 28, 2, 4, BLANCO)
     # letras sincronizadas: se llenan de color al ritmo
     lineas = ('LETRAS SINCRONIZADAS', 'COLA Y ECUALIZADOR', 'HECHO EN RUST Y QT')
     actual = int(beat / 2.67) % 3
     for k, txt in enumerate(lineas):
-        y = wy + 35 + k * 7
-        if k == actual:
+        y = wy + 40 + k * 9
+        if k == actual:  # la línea que suena se pinta letra a letra y un cursor rojo la subraya
             frac = (beat / 2.67) % 1
             L.texto(txt, wx + 5, y, '#5a5068')
             w = ancho_texto(txt) * frac
-            sub = L.c[int(y):int(y) + 5, int(wx + 5):int(wx + 5 + w)]
+            sub = L.c[int(y):int(y) + 6, int(wx + 5):int(wx + 5 + w)]
             m = sub.sum(axis=2) > 200
             sub[m] = (255, 236, 236)
-            L.brillo(wx + 5 + w, y + 2, 6, '#ff3b44', .5)
+            L.rect(wx + 5, y + 7, w, 1, '#ff3b44')
         else:
             L.texto(txt, wx + 5, y, '#4a4256' if k > actual else '#8a6a78')
     # ecualizador de 10 bandas
     for k in range(10):
         f = k / 9
-        hgt = 2 + 8 * (.5 + .5 * math.sin(t / D * TAU * (2 + k % 3) + k * 1.3)) * (1 - f * .4) * (.5 + .5 * g)
+        hgt = 1 + 5 * (.5 + .5 * math.sin(t / D * TAU * (2 + k % 3) + k * 1.3)) * (1 - f * .4) * (.5 + .5 * g)
         bx = wx + ww - 46 + k * 4
         for j in range(int(hgt)):
-            L.rect(bx, wy + wh - 4 - j, 3, 1, '#ff3b44' if j > 7 else '#d81b24' if j > 3 else '#7a1218')
+            L.rect(bx, wy + wh - 4 - j, 3, 1, '#ff3b44' if j > 4 else '#d81b24' if j > 2 else '#7a1218')
         L.rect(bx, wy + wh - 4 - hgt, 3, 1, '#ffb0b4')
     L.brillo(wx + ww / 2, wy + wh / 2, 70, '#ff3b44', .08 + .06 * g)
 
@@ -631,14 +631,14 @@ def velo(t):
         L.rect(k, FL, 19, SH - FL, '#2a1020' if on else '#170e18')
         L.rect(k, FL, 19, 1, '#ff3b44' if on else '#2a1a28', .7)
 
-    # Gata: cabecea en cada pulso, alterna patitas arriba y marca el paso; la cola y el cascabel van al ritmo,
+    # El gato: cabecea en cada pulso, alterna patitas arriba y marca el paso; la cola y el cascabel van al ritmo,
     # la oreja se sacude en el contratiempo y en el último compás salta con las dos patitas arriba
     nb = int(beat)
     lado = nb % 2
     sq = .12 * g - .03
     arriba = (13, -17 + 4 * pulso) if lado else (6, 6)
     arriba_i = (-6, 6) if lado else (-13, -17 + 4 * pulso)
-    x = 64 + (2 if lado else -2) * suave(pulso * 3)
+    x = 60 + (2 if lado else -2) * suave(pulso * 3)
     cara = 'feliz' if (nb // 4) % 2 else 'dormido'
     boca = 'abierta' if pulso < .3 else 'sonrisa'
     hg = 0

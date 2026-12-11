@@ -1,7 +1,7 @@
 """Un personaje propio para cada proyecto, dibujado píxel por píxel.
 
 Toro (UFC): torito peleador con guantes, aro en la nariz y protector bucal; resopla vapor entre combos.
-Gata (Velo): gata tricolor con audífonos rojos y cascabel; la cola y las orejas siguen el ritmo.
+Gato (Velo): el gato de Juan, un tuxedo, con audífonos rojos y cascabel; la cola y las orejas siguen el ritmo.
 Pingüino (Teatro La Divine): pingüino de Humboldt, el de la costa de Antofagasta, con humita y binoculares de ópera.
 Vizcacha (Rocas): la vizcacha de las rocas del Atacama, con chaleco de geóloga y la cola enrollada.
 Pelícano (VoyBus): pelícano de la costanera con mochila; espera la micro y pide la parada desde el teléfono.
@@ -224,66 +224,79 @@ def vapor(L, x, y, edad, dir_=1):
 
 
 # ---------------------------------------------------------------- Gata (Velo)
-G_BLANCO, G_SOMBRA, G_NARANJA, G_NEGRO, G_ROSA = '#f6f1ea', '#c9bfd2', '#f2913a', '#2a2433', '#ff9aa8'
+G_BLANCO, G_SOMBRA, G_ROSA = '#f6f3ee', '#c9c2d2', '#ff9aa8'
+G_NEGRO, G_NEGRO_L, G_NEGRO_S, G_RIM, G_OJO = '#17151d', '#3a3648', '#0b0a0f', '#6a5a8a', '#d8e87a'
 
 
 def gata(L, x, suelo, t, *, h=0.0, sq=0.0, lean=0, der=None, izq=None, cara='feliz', boca='sonrisa', pie=-1, oreja=0.0,
          cola=0.0, cascabel=0.0, sombra=True):
-    """Gata tricolor de pie con audífonos. pie: 0 levanta el izquierdo, 1 el derecho; oreja: aleteo (0..1);
-    cola: fase del vaivén de la cola; cascabel: ángulo del cascabel."""
+    """El gato de Juan, un tuxedo: negro con hocico, mentón, pechera y patitas blancas, una franja blanca entre los
+    ojos, nariz rosada y ojos verde amarillento. Lleva los audífonos rojos de Velo y un cascabel.
+    pie: 0 levanta el izquierdo, 1 el derecho; oreja: aleteo (0..1); cola: fase del vaivén; cascabel: ángulo."""
+    N, NL, NS, BO, BS, RIM = G_NEGRO, G_NEGRO_L, G_NEGRO_S, G_BLANCO, G_SOMBRA, G_RIM
     s_y = 1 - sq
     s_x = 1 + sq * .5
     if sombra:
         sombra_pies(L, x, suelo, 30, h)
     suelo = suelo - h
-    # cola en S, detrás
+    # cola negra en S, detrás, con borde de luz del escenario
     bx, by = x - 9, suelo - 8
-    prev = (bx, by)
+    puntos = [(bx, by)]
     for j in range(1, 13):
         u = j / 12
-        p = (bx - 7 * math.sin(u * 2.2) - math.sin(cola * TAU - u * 2.6) * 5 * u,
-             by - 26 * u + math.cos(cola * TAU - u * 2) * 2 * u)
-        g = 4 if j < 9 else 3
-        L.linea(prev[0], prev[1], p[0], p[1], G_SOMBRA, g + 1)
-        L.linea(prev[0], prev[1], p[0], p[1], G_BLANCO if j < 9 else G_NARANJA, g)
-        prev = p
-    L.disco(prev[0], prev[1], 2, G_NARANJA)
-    # patas
+        puntos.append((bx - 7 * math.sin(u * 2.2) - math.sin(cola * TAU - u * 2.6) * 5 * u,
+                       by - 26 * u + math.cos(cola * TAU - u * 2) * 2 * u))
+    for (a0, b0), (a1, b1) in zip(puntos, puntos[1:]):
+        L.linea(a0, b0, a1, b1, RIM, 5)
+    for j, ((a0, b0), (a1, b1)) in enumerate(zip(puntos, puntos[1:])):
+        L.linea(a0, b0, a1, b1, N, 4 if j < 9 else 3)
+    L.disco(puntos[-1][0], puntos[-1][1], 2, N)
+    # patas de atrás: blancas, con almohadillas rosadas
     for i, lx in enumerate((x - 8, x + 3)):
         up = 3 if pie == i else 0
-        L.rect(lx, suelo - 6 - up, 6, 6, G_BLANCO)
-        L.rect(lx + 5, suelo - 6 - up, 1, 6, G_SOMBRA)
-        L.rect(lx, suelo - 1 - up, 6, 1, G_SOMBRA)
+        L.rect(lx - 1, suelo - 7 - up, 8, 7, RIM)
+        L.rect(lx, suelo - 6 - up, 6, 6, N)
+        L.rect(lx, suelo - 4 - up, 6, 4, BO)
+        L.rect(lx + 5, suelo - 4 - up, 1, 4, BS)
+        L.rect(lx, suelo - 1 - up, 6, 1, BS)
         for k in range(2):
             L.px(lx + 1 + k * 2, suelo - 1 - up, G_ROSA)
-    # cuerpo en pera
+    # cuerpo en pera, negro con pechera blanca
     top = suelo - 6 - 18 * s_y
-    L.trapecio(top, suelo - 5, x - 8 * s_x + lean * .4, x + 8 * s_x + lean * .4, x - 11 * s_x, x + 11 * s_x, G_BLANCO)
-    L.trapecio(top + 4, suelo - 5, x - 4 + lean * .3, x + 5 + lean * .3, x - 6, x + 7, '#fffaf4')
-    L.trapecio(top, suelo - 5, x + 6 * s_x + lean * .4, x + 8 * s_x + lean * .4, x + 9 * s_x, x + 11 * s_x, G_SOMBRA)
-    L.rect(x - 11 * s_x, top + 6, 5, 7, G_NARANJA)  # manchas
-    L.rect(x - 10 * s_x, top + 5, 3, 1, G_NARANJA)
-    L.rect(x + 5 * s_x, top + 10, 4, 4, G_NEGRO)
+    L.trapecio(top - 1, suelo - 4, x - 9 * s_x + lean * .4, x + 9 * s_x + lean * .4, x - 12 * s_x, x + 12 * s_x, RIM)
+    L.trapecio(top, suelo - 5, x - 8 * s_x + lean * .4, x + 8 * s_x + lean * .4, x - 11 * s_x, x + 11 * s_x, N)
+    L.trapecio(top + 1, suelo - 8, x - 7 * s_x + lean * .4, x - 4 * s_x + lean * .4, x - 10 * s_x, x - 7 * s_x, NL)
+    L.trapecio(top, suelo - 5, x + 6 * s_x + lean * .4, x + 8 * s_x + lean * .4, x + 9 * s_x, x + 11 * s_x, NS)
+    L.trapecio(top + 1, top + 9, x - 3 + lean * .4, x + 4 + lean * .4, x - 1 + lean * .3, x + 2 + lean * .3, BO)
+    L.rect(x - 1 + lean * .3, top + 9, 3, 2, BO)
     hombro_d, hombro_i = (x + 8 * s_x + lean * .4, top + 4), (x - 8 * s_x + lean * .4, top + 4)
-    # collar con cascabel
+    # collar rojo con cascabel
     L.rect(x - 7 + lean * .5, top - 1, 15, 2, '#d0202c')
     cbx, cby = x + 1 + lean * .5 + math.sin(cascabel) * 2, top + 2 + abs(math.cos(cascabel)) * .5
     L.disco(cbx, cby + 1, 2.2, '#d4a72c')
     L.px(cbx - 1, cby, '#fff1b0')
     L.px(cbx, cby + 2, '#6a4a10')
-    # cabeza grande
+    # cabeza
     hx_, hy_ = x + 1 + lean, top - 11 * s_y
-    for lado in (-1, 1):  # orejas triangulares
+    for lado in (-1, 1):  # orejas negras, grandes, con el interior rosado
         ox = hx_ + lado * 8
         flick = oreja * (lado > 0) * 3
-        tip = (ox + lado * (3 + flick), hy_ - 16 + flick)
-        L.trapecio(tip[1], hy_ - 6, tip[0] - 1, tip[0] + 1, ox - 5, ox + 5, G_NARANJA if lado < 0 else G_NEGRO)
+        tip = (ox + lado * (3 + flick), hy_ - 17 + flick)
+        L.trapecio(tip[1] - 1, hy_ - 5, tip[0] - 2, tip[0] + 2, ox - 6, ox + 6, RIM)
+        L.trapecio(tip[1], hy_ - 6, tip[0] - 1, tip[0] + 1, ox - 5, ox + 5, N)
         L.trapecio(tip[1] + 3, hy_ - 6, tip[0] - .5, tip[0] + .5, ox - 3, ox + 3, G_ROSA)
-    L.elipse(hx_, hy_, 13, 10, G_BLANCO)
-    L.elipse(hx_ - 6, hy_ - 4, 6, 5, G_NARANJA)  # parche naranjo
-    L.elipse(hx_ + 7, hy_ - 5, 4, 4, G_NEGRO)  # parche negro
-    L.rect(hx_ - 12, hy_ + 1, 1, 4, G_SOMBRA)
-    L.rect(hx_ + 12, hy_ - 2, 1, 6, G_SOMBRA)
+        L.trapecio(tip[1] + 6, hy_ - 6, tip[0] - .5, tip[0] + .5, ox - 2, ox + 2, '#ffc4cc')
+    L.elipse(hx_, hy_, 14, 11, RIM)
+    L.elipse(hx_, hy_, 13, 10, N)
+    L.elipse(hx_ - 5, hy_ - 5, 5, 3, NL, .8)
+    # la franja blanca entre los ojos que baja al hocico, y el hocico y el mentón blancos
+    L.rect(hx_ - 1, hy_ - 8, 2, 4, BO)
+    L.trapecio(hy_ - 4, hy_ + 1, hx_ - 1, hx_ + 2, hx_ - 3, hx_ + 4, BO)
+    L.elipse(hx_ + .5, hy_ + 4, 6, 4.5, BO)
+    L.rect(hx_ - 5, hy_ + 6, 11, 2, BO)
+    L.rect(hx_ - 5, hy_ + 7, 11, 1, BS)
+    L.rect(hx_ - 12, hy_ + 1, 1, 4, NS)
+    L.rect(hx_ + 12, hy_ - 2, 1, 6, NS)
     # audífonos rojos de Velo
     L.linea(hx_ - 12, hy_ - 2, hx_ - 9, hy_ - 12, '#3a3550', 2)
     L.linea(hx_ + 12, hy_ - 2, hx_ + 9, hy_ - 12, '#3a3550', 2)
@@ -295,32 +308,46 @@ def gata(L, x, suelo, t, *, h=0.0, sq=0.0, lean=0, der=None, izq=None, cara='fel
         L.rect(cx_, hy_ - 4, 6, 9, '#ff3b44')
         L.rect(cx_, hy_ - 4, 1, 9, '#ff8a8a')
         L.rect(cx_ + 2, hy_ - 2, 2, 5, '#b8102a')
-    # cara
-    for i, ex in enumerate((hx_ - 7, hx_ + 3)):
-        ojo(L, ex, hy_ - 3, 4, 5, cara, (1, 0), i, blanco='#e8fff0', pupila='#1a3a28')
-    L.rect(hx_ - 1, hy_ + 2, 3, 2, G_ROSA)
-    L.px(hx_, hy_ + 4, '#c86a78')
+    # ojos verde amarillento
+    for i, ex in enumerate((hx_ - 8, hx_ + 4)):
+        ojo(L, ex, hy_ - 4, 5, 5, cara, (1, 0), i, blanco=G_OJO, pupila='#141018', piel=N, ceja=NL)
+    if cara in ('feliz', 'dormido', 'parpadeo'):
+        for i, ex in enumerate((hx_ - 8, hx_ + 4)):
+            y_ = hy_ - 2
+            if cara == 'feliz':
+                L.rect(ex, y_, 1, 2, G_OJO)
+                L.rect(ex + 1, y_ - 1, 3, 1, G_OJO)
+                L.rect(ex + 4, y_, 1, 2, G_OJO)
+            elif cara == 'dormido':
+                L.rect(ex, y_ - 1, 1, 2, G_OJO)
+                L.rect(ex + 1, y_ + 1, 3, 1, G_OJO)
+                L.rect(ex + 4, y_ - 1, 1, 2, G_OJO)
+            else:
+                L.rect(ex, y_, 5, 1, G_OJO)
+    L.rect(hx_ - 1, hy_ + 1, 3, 2, G_ROSA)  # nariz rosada
+    L.px(hx_, hy_ + 3, '#c86a78')
     if boca == 'sonrisa':  # boquita de gato
-        L.px(hx_ - 2, hy_ + 5, INK)
-        L.px(hx_ - 1, hy_ + 6, INK)
-        L.px(hx_ + 1, hy_ + 6, INK)
-        L.px(hx_ + 2, hy_ + 5, INK)
+        L.px(hx_ - 2, hy_ + 4, '#6a5a6a')
+        L.px(hx_ - 1, hy_ + 5, '#6a5a6a')
+        L.px(hx_ + 1, hy_ + 5, '#6a5a6a')
+        L.px(hx_ + 2, hy_ + 4, '#6a5a6a')
     else:
-        boca_de(L, hx_ + .5, hy_ + 5, boca)
-    for lado in (-1, 1):  # bigotes
+        boca_de(L, hx_ + .5, hy_ + 4, boca)
+    for lado in (-1, 1):  # bigotes blancos
         for k in (-1, 1):
-            L.linea(hx_ + lado * 5, hy_ + 3 + k, hx_ + lado * 12, hy_ + 2 + k * 2, '#9a90aa', 1)
+            L.linea(hx_ + lado * 5, hy_ + 3 + k, hx_ + lado * 13, hy_ + 2 + k * 2, '#e8e4f0', 1)
     if cara in ('feliz', 'dormido'):
-        for ex in (hx_ - 9, hx_ + 6):
-            L.rect(ex, hy_ + 3, 3, 1, G_ROSA, .7)
+        for ex in (hx_ - 7, hx_ + 5):
+            L.rect(ex, hy_ + 3, 3, 1, G_ROSA, .6)
 
-    # brazos (patitas)
+    # brazos negros con calcetines blancos
     pts = {'cabeza': (hx_, hy_ - 14)}
     for nombre, hom, d in (('mano_der', hombro_d, der or (5, 8)), ('mano_izq', hombro_i, izq or (-5, 8))):
         px_, py_ = hom[0] + d[0], hom[1] + d[1]
-        L.linea(hom[0], hom[1], px_, py_, G_SOMBRA, 5)
-        L.linea(hom[0], hom[1], px_, py_, G_BLANCO, 4)
-        L.disco(px_, py_, 3, G_BLANCO)
+        L.linea(hom[0], hom[1], px_, py_, RIM, 6)
+        L.linea(hom[0], hom[1], px_, py_, N, 4)
+        L.disco(px_, py_, 3.6, RIM)
+        L.disco(px_, py_, 3, BO)
         L.px(px_ - 1, py_ + 1, G_ROSA)
         L.px(px_ + 1, py_ + 1, G_ROSA)
         pts[nombre] = (px_, py_)
@@ -601,3 +628,258 @@ def pelicano_ventana(L, x, y, t, saluda=True):
     if saluda:
         a = -1.2 + .45 * math.sin(t * 14)
         L.linea(x - 4, y + 8, x - 4 + math.cos(a) * 7, y + 8 + math.sin(a) * 7, PE_CUERPO_S, 3)
+
+
+# ---------------------------------------------------------------- Juan (caja de herramientas)
+J_PIEL, J_PIEL_S, J_PIEL_L = '#e2ab7e', '#bf8459', '#f2c49c'
+J_PELO, J_PELO_L, J_PELO_S = '#17141f', '#3d4566', '#0b0a10'
+J_POLERA, J_POLERA_L, J_POLERA_S = '#243461', '#34498a', '#18223f'
+J_JEANS, J_JEANS_S = '#2d3247', '#1d2132'
+J_NEGRO, J_OJO, J_BARBA = '#121018', '#3b2418', '#2a2026'
+J_TINTA = '#0c0a12'
+_MAGENTA = (255.0, 0.0, 255.0)
+
+
+def _capa(L, dibujar):
+    """Dibuja en una capa aparte y la pega con un contorno oscuro de 1 px, como un sprite de anime."""
+    import numpy as np
+    from pixel import Lienzo
+    C = Lienzo(L.w, L.h, '#ff00ff')
+    pts = dibujar(C)
+    m = np.all(C.c == _MAGENTA, axis=2) == False
+    borde = np.zeros_like(m)
+    borde[1:] |= m[:-1]
+    borde[:-1] |= m[1:]
+    borde[:, 1:] |= m[:, :-1]
+    borde[:, :-1] |= m[:, 1:]
+    borde &= ~m
+    L.c[borde] = (12, 10, 18)
+    L.c[m] = C.c[m]
+    return pts
+
+
+def _mano(L, x, y, tipo, lado=1):
+    x, y = round(x), round(y)
+    if tipo == 'pulgar':  # puño con el pulgar arriba, hacia adelante (se ve grande, viene hacia la cámara)
+        L.rect(x - 3, y - 2, 7, 6, J_PIEL)
+        L.rect(x - 3, y + 3, 7, 1, J_PIEL_S)
+        for k in range(3):
+            L.px(x - 2 + k * 2, y, J_PIEL_S)
+        L.rect(x - 1 + lado, y - 6, 3, 5, J_PIEL)
+        L.px(x - 1 + lado, y - 6, J_PIEL_L)
+        L.rect(x + 1 + lado, y - 5, 1, 4, J_PIEL_S)
+    elif tipo == 'puno':
+        L.rect(x - 2, y - 2, 5, 5, J_PIEL)
+        L.rect(x - 2, y + 2, 5, 1, J_PIEL_S)
+    else:  # abierta
+        L.rect(x - 2, y - 2, 5, 4, J_PIEL)
+        for k in range(3):
+            L.rect(x - 2 + k * 2, y - 4, 1, 2, J_PIEL)
+        L.rect(x - 2, y + 1, 5, 1, J_PIEL_S)
+
+
+def _brazo(L, hombro, mano, tipo, lado):
+    hx_, hy_ = hombro
+    mx, my = mano
+    kx, ky = lerp(hx_, mx, .38), lerp(hy_, my, .38)
+    L.linea(hx_, hy_, mx, my, J_PIEL, 3)
+    L.linea(hx_, hy_, kx, ky, J_POLERA, 5)
+    L.linea(hx_ + 1, hy_ - 1, kx + 1, ky - 1, J_POLERA_L, 1)
+    _mano(L, mx, my, tipo, lado)
+
+
+def _cabeza(L, x, hy, t, cara, boca, mira, pelo, sudor):
+    """Cabeza grande de anime: pelo negro con volumen y flequillo disparejo hasta las cejas, cejas gruesas,
+    ojos café con brillo, barbita en el mentón y audífonos con cable."""
+    mx = int(clamp(round(mira[0] / 2), -1, 1))
+    my = int(clamp(round(mira[1] / 2), -1, 1))
+    # pelo de atrás (cae a los lados de la cara)
+    L.elipse(x, hy - 3, 13, 11, J_PELO)
+    L.rect(x - 13, hy - 3, 4, 9, J_PELO)
+    L.rect(x + 10, hy - 3, 4, 9, J_PELO)
+    # orejas con el audífono negro
+    for lado in (-1, 1):
+        L.rect(x + lado * 10 - (2 if lado < 0 else 0), hy + 1, 3, 5, J_PIEL)
+        L.rect(x + lado * 10 - (1 if lado < 0 else -1), hy + 2, 2, 2, J_NEGRO)
+    # cara
+    L.rect(x - 9, hy - 4, 19, 12, J_PIEL)
+    L.trapecio(hy + 8, hy + 13, x - 9, x + 10, x - 4, x + 5, J_PIEL)
+    L.rect(x - 9, hy + 6, 2, 3, J_PIEL_S)
+    L.rect(x + 8, hy + 6, 2, 3, J_PIEL_S)
+    L.rect(x - 9, hy - 4, 19, 2, J_PIEL_S)  # sombra del flequillo
+    # cejas gruesas
+    cej = {'enojado': (1, -1), 'cansado': (-1, 1), 'feliz': (0, 0)}.get(cara, (0, 0))
+    for lado, ex in ((-1, x - 7), (1, x + 3)):
+        a, b = cej if lado < 0 else cej[::-1]
+        L.rect(ex, hy - 1 + a, 2, 2, J_PELO)
+        L.rect(ex + 2, hy - 1, 1, 2, J_PELO)
+        L.rect(ex + 3, hy - 1 + b, 2, 2, J_PELO)
+    # ojos
+    for lado, ex in ((-1, x - 7), (1, x + 3)):
+        ey = hy + 2
+        if cara in ('feliz', 'risa'):  # ojos cerrados de felicidad: ^ ^
+            L.px(ex, ey + 2, J_TINTA)
+            L.rect(ex + 1, ey + 1, 3, 1, J_TINTA)
+            L.px(ex + 4, ey + 2, J_TINTA)
+        elif cara == 'parpadeo':
+            L.rect(ex, ey + 2, 5, 1, J_TINTA)
+        elif cara == 'espiral':  # mareado al salir del bolso
+            L.rect(ex + 1, ey, 3, 1, J_TINTA)
+            L.rect(ex + 3, ey + 1, 1, 2, J_TINTA)
+            L.rect(ex + 1, ey + 3, 3, 1, J_TINTA)
+            L.rect(ex + 1, ey + 1, 1, 2, J_TINTA)
+            L.px(ex + 2, ey + 2, J_TINTA)
+        else:
+            L.rect(ex, ey, 5, 4, '#f7fbff')
+            L.rect(ex + 1 + mx, ey + my, 3, 4, J_OJO)
+            L.rect(ex + 1 + mx, ey + 2 + my, 3, 2, '#1a0f0a')
+            L.px(ex + 1 + mx, ey + my, '#ffffff')
+            L.rect(ex - 1, ey - 1, 6, 1, J_TINTA)  # pestañas de anime
+            L.px(ex + (5 if lado > 0 else -1), ey, J_TINTA)
+            if cara == 'cansado':
+                L.rect(ex, ey, 5, 2, J_PIEL_S)
+                L.rect(ex - 1, ey + 1, 6, 1, J_TINTA)
+    # nariz, boca y barbita
+    L.px(x + 1, hy + 6, J_PIEL_S)
+    L.px(x, hy + 7, J_PIEL_S)
+    if boca == 'abierta':
+        L.rect(x - 2, hy + 9, 5, 3, '#5a1a20')
+        L.rect(x - 1, hy + 11, 3, 1, '#e0606a')
+        L.rect(x - 2, hy + 9, 5, 1, '#f7fbff')
+    elif boca == 'sonrisa':
+        L.px(x - 2, hy + 9, '#7a3a30')
+        L.rect(x - 1, hy + 10, 3, 1, '#7a3a30')
+        L.px(x + 2, hy + 9, '#7a3a30')
+    elif boca == 'jadeo':
+        L.rect(x - 1, hy + 9, 3, 2 + (int(t * 12) % 2), '#5a1a20')
+    else:
+        L.rect(x - 1, hy + 10, 3, 1, '#8a4a3a')
+    L.rect(x - 2, hy + 12, 5, 1, J_BARBA)
+    L.rect(x - 1, hy + 13, 3, 1, J_BARBA)
+    L.px(x - 3, hy + 11, J_BARBA)
+    L.px(x + 3, hy + 11, J_BARBA)
+    if cara in ('feliz', 'risa'):
+        L.rect(x - 8, hy + 6, 3, 1, '#f08a8a')
+        L.rect(x + 6, hy + 6, 3, 1, '#f08a8a')
+    # flequillo disparejo hasta las cejas y mechas arriba (más locas con `pelo`)
+    L.elipse(x, hy - 6, 12, 7, J_PELO)
+    dientes = (-10, -7, -4, -1, 2, 5, 8)
+    largo = (4, 3, 5, 3, 4, 3, 4)
+    for dx, lg in zip(dientes, largo):
+        L.trapecio(hy - 4, hy - 4 + lg, x + dx, x + dx + 4, x + dx + 1.5, x + dx + 2.5, J_PELO)
+    L.rect(x - 12, hy - 4, 3, 6, J_PELO)
+    L.rect(x + 10, hy - 4, 3, 6, J_PELO)
+    mechas = ((-7, -14, -3), (-2, -16, 0), (3, -15, 2), (8, -12, 3))
+    for k, (dx, dy, inc) in enumerate(mechas):
+        loco = pelo * (2 + k % 2 * 2) * math.sin(t * 25 + k * 2)
+        L.trapecio(hy + dy - pelo * 3, hy - 7, x + dx + inc + loco - .5, x + dx + inc + loco + .5, x + dx - 3, x + dx + 3,
+                   J_PELO)
+    if pelo > .3:  # pelos parados después de meter la cabeza en el bolso
+        for k, (dx, dy) in enumerate(((-11, -9), (12, -8), (-4, -18), (6, -17))):
+            L.linea(x + dx * .7, hy - 6, x + dx, hy + dy - pelo * 2, J_PELO, 2)
+    L.rect(x - 7, hy - 11, 4, 1, J_PELO_L)  # brillo del pelo
+    L.rect(x - 8, hy - 10, 2, 1, J_PELO_L)
+    L.rect(x + 2, hy - 12, 5, 1, J_PELO_L)
+    L.px(x + 8, hy - 10, J_PELO_L)
+    if sudor > 0:
+        for k, (dx, dy) in enumerate(((13, -6), (-14, -2))):
+            ph = (t * 3 + k * .5) % 1
+            L.rect(x + dx, hy + dy + ph * 5, 2, 3, '#8fd3ff')
+            L.px(x + dx, hy + dy + ph * 5, '#ffffff')
+
+
+def juan(L, x, suelo, t, *, h=0.0, sq=0.0, lean=0, cara='normal', boca=None, mira=(0, 0), der=None, izq=None,
+         mano_der='abierta', mano_izq='abierta', pelo=0.0, sudor=0.0, sombra=True):
+    """Juan en chibi de anime, de frente: polera azul marino con la camiseta negra asomando en el cuello, el
+    bolso cruzado, audífonos con cable y jeans. der/izq: dónde va cada mano respecto del hombro."""
+    if sombra:
+        sombra_pies(L, x, suelo, 24, h)
+    s = suelo - h
+
+    def dib(C):
+        top = s - 31 + sq * 8
+        hx_ = x + lean
+        # piernas y zapatillas
+        for lado in (-1, 1):
+            lx = x + (1 if lado > 0 else -6)
+            C.rect(lx, s - 15 + sq * 4, 5, 13 - sq * 4, J_JEANS)
+            C.rect(lx + (4 if lado > 0 else 0), s - 15 + sq * 4, 1, 13 - sq * 4, J_JEANS_S)
+            C.rect(lx - (1 if lado < 0 else 0), s - 3, 6, 3, '#e8e6f0')
+            C.rect(lx - (1 if lado < 0 else 0), s - 3, 6, 1, '#3a3f58')
+            C.rect(lx - (1 if lado < 0 else 0), s - 1, 6, 1, '#b0aec0')
+        # torso: polera azul marino
+        C.trapecio(top, s - 13, hx_ - 8, hx_ + 9, x - 7, x + 8, J_POLERA)
+        C.trapecio(top + 1, s - 13, hx_ + 6, hx_ + 9, x + 5, x + 8, J_POLERA_S)
+        C.trapecio(top + 1, s - 14, hx_ - 7, hx_ - 5, x - 6, x - 4, J_POLERA_L)
+        C.rect(x - 7, s - 14, 15, 1, J_POLERA_S)
+        C.rect(hx_ - 3, top, 7, 2, J_NEGRO)  # la camiseta negra de abajo
+        C.rect(hx_ - 2, top - 2, 5, 3, J_PIEL_S)  # cuello
+        # el bolso cruzado: correa del hombro izquierdo a la cadera derecha
+        C.linea(hx_ + 7, top + 1, x - 6, s - 17, J_NEGRO, 2)
+        C.linea(hx_ + 6, top + 2, x - 6, s - 16, '#3a3648', 1)
+        C.rect(x - 11, s - 21, 8, 6, J_NEGRO)
+        C.rect(x - 10, s - 20, 6, 1, '#4a4660')
+        C.px(x - 5, s - 19, '#8c95a8')
+        # cables de los audífonos
+        hy = top - 13
+        C.linea(hx_ - 9, hy + 5, hx_ - 3, top + 1, J_NEGRO)
+        C.linea(hx_ + 10, hy + 5, hx_ + 4, top + 1, J_NEGRO)
+        # brazos: el de atrás primero
+        hd, hi = (hx_ + 8, top + 3), (hx_ - 8, top + 3)
+        md = (hd[0] + (der or (3, 12))[0], hd[1] + (der or (3, 12))[1])
+        mi = (hi[0] + (izq or (-3, 12))[0], hi[1] + (izq or (-3, 12))[1])
+        _cabeza(C, hx_, hy, t, cara, boca, mira, pelo, sudor)
+        _brazo(C, hi, mi, mano_izq, -1)
+        _brazo(C, hd, md, mano_der, 1)
+        return {'cabeza': (hx_, hy - 16), 'mano_der': md, 'mano_izq': mi}
+
+    return _capa(L, dib)
+
+
+def juan_cavando(L, x, suelo, t, *, manos=((-14, 8), (-14, 8)), patada=0.0, pelo=0.0):
+    """Juan agachado de perfil (mira a la izquierda) con la cabeza metida en el bolso, el poto arriba y una pierna
+    pataleando; `manos` son las dos manos respecto del hombro (la de atrás primero)."""
+    sombra_pies(L, x - 4, suelo, 26)
+
+    def dib(C):
+        cx, cy = x, suelo - 15  # cadera
+        sx, sy = x - 15, suelo - 21  # hombros
+        # pierna de atrás pataleando
+        fx, fy = x + 5 + patada * 7, suelo - patada * 9
+        C.linea(cx + 1, cy, fx, fy - 3, J_JEANS_S, 5)
+        C.rect(fx - 3, fy - 3, 6, 3, '#e8e6f0')
+        C.rect(fx - 3, fy - 3, 6, 1, '#3a3f58')
+        # mano de atrás
+        m0 = (sx + manos[0][0], sy + manos[0][1])
+        C.linea(sx, sy, m0[0], m0[1], J_PIEL_S, 3)
+        C.linea(sx, sy, lerp(sx, m0[0], .38), lerp(sy, m0[1], .38), J_POLERA_S, 5)
+        _mano(C, m0[0], m0[1], 'abierta')
+        # pierna firme
+        C.linea(cx - 2, cy, x - 3, suelo - 3, J_JEANS, 5)
+        C.rect(x - 7, suelo - 3, 7, 3, '#e8e6f0')
+        C.rect(x - 7, suelo - 3, 7, 1, '#3a3f58')
+        C.rect(x - 7, suelo - 1, 7, 1, '#b0aec0')
+        # poto y torso inclinado
+        C.elipse(cx + 1, cy - 1, 6, 5, J_JEANS)
+        C.rect(cx + 3, cy - 3, 2, 2, J_JEANS_S)
+        C.linea(cx, cy - 3, sx, sy, J_POLERA, 11)
+        C.linea(cx, cy - 8, sx, sy - 5, J_POLERA_L, 1)
+        C.linea(cx + 1, cy + 1, sx + 2, sy + 4, J_POLERA_S, 2)
+        # el bolso cruzado colgando
+        C.linea(sx + 2, sy - 3, cx - 4, cy + 3, J_NEGRO, 2)
+        C.rect(cx - 9, cy + 1, 7, 6, J_NEGRO)
+        C.rect(cx - 8, cy + 2, 5, 1, '#4a4660')
+        # nuca: pelo negro (el resto de la cabeza está dentro del bolso)
+        C.elipse(sx - 9, sy + 3, 10, 9, J_PELO)
+        C.rect(sx - 12, sy - 4, 6, 1, J_PELO_L)
+        for k, (dx, dy) in enumerate(((-14, -8), (-8, -11), (-2, -9))):
+            loco = (1 + pelo) * math.sin(t * 30 + k * 2)
+            C.linea(sx - 9 + dx * .4, sy, sx - 9 + dx * .6 + loco, sy + dy - 2, J_PELO, 2)
+        # mano de adelante
+        m1 = (sx + manos[1][0], sy + manos[1][1])
+        C.linea(sx, sy, m1[0], m1[1], J_PIEL, 3)
+        C.linea(sx, sy, lerp(sx, m1[0], .38), lerp(sy, m1[1], .38), J_POLERA, 5)
+        _mano(C, m1[0], m1[1], 'abierta')
+        return {'mano_atras': m0, 'mano': m1}
+
+    return _capa(L, dib)
