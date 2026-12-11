@@ -1,4 +1,4 @@
-"""Escenas del perfil: Clawd con casco hace cada uno de los proyectos.
+"""Escenas del perfil: cada proyecto con su personaje (Atacamito en la portada; Clawd solo en foreman).
 
 Uso: python fuente/escenas.py            -> escribe img/*.gif e img/btn-*.png
      python fuente/escenas.py --hoja     -> además, hojas de contacto en fuente/hojas/ para revisar
@@ -8,7 +8,8 @@ import math
 import sys
 from pathlib import Path
 from PIL import Image
-from pixel import (Lienzo, Azar, clawd, pose_martillo, alcance_martillo, ciclo_paso, chispas, polvo, gota, destello,
+from personajes import toro, vapor, gata, pinguino, vizcacha, pelicano, pelicano_ventana
+from pixel import (Lienzo, Azar, clawd, atacamito, pose_martillo, alcance_martillo, ciclo_paso, chispas, polvo, gota, destello,
                    nota, globo, guardar_gif, ancho_texto, lerp, clamp, suave, sale, entra, rebota, resorte, tramo,
                    mezcla, INK, BLANCO, TAU)
 
@@ -230,11 +231,11 @@ def portada(t):
     L.rect(19, FL - 12, 8, 3, '#4a4560')
     motas(L, t, D, 18, 4, 40, FL - 4)
 
-    # Clawd
+    # Atacamito
     x0, objetivo = 118, (164, 112)
     if t < 1.8:
         x = lerp(-40, x0, t / 1.8)
-        p = clawd(L, x, FL, paso=ciclo_paso(x), martillo=-1.95 + .08 * math.sin(t * 9), mira=(2, 0),
+        p = atacamito(L, x, FL, paso=ciclo_paso(x), martillo=-1.95 + .08 * math.sin(t * 9), mira=(2, 0),
                   cara='parpadeo' if 1.1 < t < 1.2 else 'normal')
         for i in range(2):
             u = (t * .9 + i * .5) % 1
@@ -249,7 +250,7 @@ def portada(t):
             b, prev = pose_martillo(min(ph, 2), th), pose_martillo(min(ph, 2) - .07, th)
         e = min([t - g for g in golpes if t >= g] or [9])
         cara = 'esfuerzo' if t > 2.3 and .3 < ph % 1 < .75 else 'normal'
-        clawd(L, x0, FL, martillo=b, estela=prev if t > 2.2 else None, cara=cara,
+        atacamito(L, x0, FL, martillo=b, estela=prev if t > 2.2 else None, cara=cara,
               mira=(1, -2) if t < 2.2 else (2, 0), sq=resorte(e, .1, 26, 8) + (resorte(t - 1.8, .18, 20, 7)),
               casco=(0, -max(0, resorte(e, 4, 24, 7))))
         if 1.85 < t < 2.3:
@@ -263,18 +264,18 @@ def portada(t):
         b = pose_martillo(0, 0)
         if t < 4.6:
             cara = 'sorpresa' if t < 4.3 else 'estrellas'
-            clawd(L, x0, FL, martillo=b, cara=cara, mira=(2, -2), boca='o' if t < 4.3 else 'abierta',
+            atacamito(L, x0, FL, martillo=b, cara=cara, mira=(2, -2), boca='o' if t < 4.3 else 'abierta',
                   casco=(0, -2 if t < 3.8 else 0))
         else:
             u = (t - 4.6) / .5
             h = 24 * math.sin(math.pi * u) if u < 1 else 0
             sq = .25 if t < 4.66 else (-.18 if u < .5 else -.05) if u < 1 else resorte(t - 5.1, .22, 24, 8)
             if t < 5.1:
-                clawd(L, x0, FL, h=h, sq=sq, martillo=b - .6, cara='estrellas', boca='abierta',
+                atacamito(L, x0, FL, h=h, sq=sq, martillo=b - .6, cara='estrellas', boca='abierta',
                       izq=(-10, -18), mano_izq='abierta', casco=(0, -max(0, h * .25 - 2)))
             else:
                 w = math.sin((t - 5.1) * 14)
-                clawd(L, x0, FL, sq=sq, martillo=b, cara='feliz', boca='abierta', izq=(-12 + w * 4, -18 + abs(w) * 2),
+                atacamito(L, x0, FL, sq=sq, martillo=b, cara='feliz', boca='abierta', izq=(-12 + w * 4, -18 + abs(w) * 2),
                       mano_izq='abierta', casco=(0, -max(0, resorte(t - 5.1, 3, 22, 8))))
                 globo(L, x0 - 62, 54, '¡HOLA!', esc=2, k=(t - 5.15) / .2, cola=40)
             polvo(L, x0 - 16, FL - 2, t - 4.64, 7, fuerza=.8)
@@ -283,7 +284,7 @@ def portada(t):
             polvo(L, x0 + 18, FL - 2, t - 5.1, 10, 8)
     else:
         x = x0 - (t - 6.2) * 160
-        clawd(L, x, FL, paso=ciclo_paso(-x), martillo=-1.95, mira=(-2, 0), lean=-1)
+        atacamito(L, x, FL, paso=ciclo_paso(-x), martillo=-1.95, mira=(-2, 0), lean=-1)
     L.vineta(.3)
     iris(L, t, D, 270, 60, .5, .45)
     return L, D
@@ -480,20 +481,42 @@ def ufc(t):
         L.rect(cx + w / 2 - 3, top + j * math.cos(giro), 3, 2, '#7a0c18' if col != '#1a1416' else col)
     L.texto('UFC', px_ + math.sin(giro) * 36, top + 18, '#ffd65a', 1, 'centro')
 
-    # guardia y golpes: el brazo derecho sale, el cuerpo se inclina
-    der, cara, lean, sq = (4, 1), 'decidido', 0, 0
+    # Toro: guardia que rebota, combos al saco, resopla y escarba entre combos, y celebra el ¡POW!
+    der, izq, cara, lean, boca, prot = (5, -3), (13, 1), 'decidido', 0, None, False
     rebote = abs(math.sin(t * TAU * 2)) * 2
+    mira = (2, 0)
     for g, k in golpes:
         e = t - g + .08
         if 0 <= e < .32:
             ext = sale(e / .08) if e < .08 else 1 - suave((e - .14) / .18) if e > .14 else 1
-            alcance = 34 if k == 'recto' else 28
-            der = (lerp(4, alcance, ext), lerp(1, -4, ext))
+            alcance = 36 if k == 'recto' else 30
+            der = (lerp(5, alcance, ext), lerp(-3, -6, ext))
+            izq = (lerp(13, 10, ext), lerp(1, -6, ext))  # la otra mano sube a cubrir
             lean = round(ext * (3 if k == 'recto' else 1))
-            cara = 'esfuerzo'
+            cara, prot = 'esfuerzo', True
             rebote = 0
-    p = clawd(L, x, FL, h=rebote, sq=-rebote * .015, der=der, izq=(12, 1), mano_der='guante', mano_izq='guante',
-              cara=cara, lean=lean, mira=(2, 0), casco=(round(lean * .5), -max(0, rebote * .5 - .5)))
+    # entre combos: mira al saco, resopla y escarba la lona con la pata
+    if 1.7 < t < 2.45:
+        rebote *= .3
+        mira = (3, 1)
+        if 2.05 < t < 2.4:
+            lean = -1
+    # después del ¡POW!: levanta el guante, salta y vuelve a la guardia
+    fiesta = suave((t - 3.3) / .12) * (1 - suave((t - 3.8) / .15)) if 3.3 < t < 3.95 else 0
+    if fiesta > 0:
+        izq = (lerp(izq[0], 4, fiesta), lerp(izq[1], -34, fiesta))
+        der = (lerp(der[0], 8, fiesta), lerp(der[1], -12, fiesta))
+        cara, boca, prot = ('feliz', 'abierta', False) if fiesta > .5 else (cara, boca, prot)
+        rebote = 6 * math.sin(math.pi * clamp((t - 3.35) / .35, 0, 1)) * fiesta
+    if .2 < t < .28 or 2.7 < t < 2.78:
+        cara = 'parpadeo'
+    p = toro(L, x, FL, t, h=rebote, sq=-rebote * .01, der=der, izq=izq, cara=cara, lean=lean, mira=mira, boca=boca,
+             protector=prot, sudor=clamp(1 - abs(t - 2.2) / .5, 0, 1))
+    nx, ny = p['nariz']
+    vapor(L, nx + 3, ny, t - 1.78)
+    vapor(L, nx + 3, ny, t - 3.9 + D if t < 1 else t - 3.9)
+    if 2.05 < t < 2.4:  # escarba: la pata de atrás raspa y levanta tierra
+        polvo(L, x - 12, FL - 1, (t - 2.05) % .17, 7, 5, '#6a5a4a', .3, 1.4)
     for g, k in golpes:
         e = t - g
         if 0 <= e < .12:
@@ -505,8 +528,8 @@ def ufc(t):
                 L.off = (round(resorte(e, 2, 60, 10)), 0)
         if k == 'recto':
             pop(L, '¡POW!', gx0 - 20, 32, e - .02, '#ffd65a', 2, .55)
-        gota(L, x + 18, FL - 40, e - .05, 30)
-        gota(L, x - 16, FL - 42, e - .1, -25)
+        gota(L, x + 20, FL - 46, e - .05, 30)
+        gota(L, x - 10, FL - 48, e - .1, -25)
 
     # pronóstico y Monte Carlo
     panel(L, 4, 4, 84, 26, '#ff5a64')
@@ -608,16 +631,30 @@ def velo(t):
         L.rect(k, FL, 19, SH - FL, '#2a1020' if on else '#170e18')
         L.rect(k, FL, 19, 1, '#ff3b44' if on else '#2a1a28', .7)
 
-    # Clawd: cabecea en cada pulso, alterna brazos arriba y marca el paso
-    lado = int(beat) % 2
-    sq = .14 * g - .04
-    arriba = (6, -20 + 4 * pulso) if lado else (8, 2)
-    arriba_i = (-8, 2) if lado else (-6, -20 + 4 * pulso)
+    # Gata: cabecea en cada pulso, alterna patitas arriba y marca el paso; la cola y el cascabel van al ritmo,
+    # la oreja se sacude en el contratiempo y en el último compás salta con las dos patitas arriba
+    nb = int(beat)
+    lado = nb % 2
+    sq = .12 * g - .03
+    arriba = (13, -17 + 4 * pulso) if lado else (6, 6)
+    arriba_i = (-6, 6) if lado else (-13, -17 + 4 * pulso)
     x = 64 + (2 if lado else -2) * suave(pulso * 3)
-    cara = 'feliz' if int(beat / 4) % 2 else 'dormido'
-    p = clawd(L, x, FL, sq=sq, lean=(1 if lado else -1), der=arriba, izq=arriba_i, mano_der='abierta',
-              mano_izq='abierta', cara=cara, boca='abierta' if pulso < .3 else 'sonrisa', audifonos=True,
-              paso=0 if pulso < .25 and lado else 2 if pulso < .25 else -1, casco=(0, -max(0, g * 3 - 1)))
+    cara = 'feliz' if (nb // 4) % 2 else 'dormido'
+    boca = 'abierta' if pulso < .3 else 'sonrisa'
+    hg = 0
+    if nb == 6:  # anticipa: se agacha con las dos patitas arriba
+        arriba, arriba_i = (13, -16), (-13, -16)
+        sq = .18 * suave(pulso)
+    if nb == 7:  # salta y cae justo al cerrar el bucle
+        arriba, arriba_i = (14, -20), (-14, -20)
+        hg = 12 * math.sin(math.pi * pulso)
+        sq = -.1 * math.sin(math.pi * pulso)
+        cara, boca = 'estrellas', 'abierta'
+    p = gata(L, x, FL, t, h=hg, sq=sq, lean=(1 if lado else -1), der=arriba, izq=arriba_i, cara=cara, boca=boca,
+             pie=(1 if lado else 0) if pulso < .25 and nb < 6 else -1, oreja=max(0, math.sin((beat + .5) * TAU)) ** 3,
+             cola=beat / 2, cascabel=math.sin(beat * math.pi) * 1.2)
+    if nb == 7:
+        polvo(L, x, FL - 1, (pulso - .9) * .6, 4, 6, '#5a3a58', .4)
     for k in range(4):
         u = (t / D * 2 + k / 4) % 1
         nota(L, p['cabeza'][0] - 22 + k * 12 + math.sin(u * TAU + k) * 4, p['cabeza'][1] - 6 - u * 34,
@@ -718,7 +755,7 @@ def teatro(t):
                 if aplausos and int(t * 10 + k) % 2:
                     L.rect(x + s * .3, y - s - 2, 3, 2, mezcla(col, '#ffffff', .35))
 
-    # la butaca D5 de Clawd, grande, adelante
+    # la butaca D5 del pingüino, grande, adelante
     cx, base = 62, 100
     L.rect(cx - 33, 50, 66, 52, '#5a0a12')
     L.rect(cx - 32, 51, 64, 50, '#9a1222')
@@ -727,17 +764,31 @@ def teatro(t):
     for k in range(4):
         L.rect(cx - 24 + k * 16, 51, 1, 48, '#7a0e1a')
     L.texto('D5', cx, 56, '#d4a72c', 1, 'centro')
+    # Pingüino: espera mirando la sala, se pone los binoculares cuando se abre el telón, se enamora de la obra,
+    # aplaude con las aletas y al final queda feliz
+    bino, aletas, vaiven, boca, mira = 0.0, None, 0.0, None, (3, -2)
     if t < 1.5:
-        cara, der, izq, boca = ('parpadeo' if .6 < t < .7 else 'normal'), None, None, None
+        cara = 'parpadeo' if .6 < t < .7 else 'normal'
+        mira = (-2, -1) if t < .45 else (3, -2)
+    elif t < 2.3:
+        cara, boca = 'sorpresa', 'o'
+        bino = suave((t - 1.6) / .3)
     elif t < 3.6:
-        cara, der, izq, boca = ('sorpresa' if t < 2.3 else 'corazon'), None, None, ('o' if t < 2.3 else None)
+        bino = 1 - suave((t - 2.3) / .25)
+        cara = 'corazon' if bino < .5 else 'normal'
+        vaiven = math.sin((t - 2.3) * 4.5) * 2
     elif t < 4.6:
         k = int(t * 10) % 2
-        cara, der, izq, boca = 'feliz', (-6 + 4 * k, -18), (6 - 4 * k, -18), 'abierta'
+        cara, boca = 'feliz', 'abierta'
+        aletas = ((-.05, math.pi + .05) if k else (math.pi + .7, -.7))
     else:
-        cara, der, izq, boca = 'feliz', None, None, 'sonrisa'
-    clawd(L, cx, base - 4, sentado=True, cara=cara, mira=(3, -2), der=der, izq=izq, mano_der='abierta',
-          mano_izq='abierta', boca=boca, sq=resorte(t - 3.6, .06, 30, 6) if aplausos else 0)
+        cara, boca = 'feliz', 'sonrisa'
+    pp = pinguino(L, cx, base - 2, t, cara=cara, mira=mira, boca=boca, aletas=aletas, binoculares=bino,
+                  vaiven=vaiven, sq=resorte(t - 3.6, .06, 30, 6) if aplausos else 0)
+    if aletas and int(t * 10) % 2 and 'aleta0' in pp:  # el golpe del aplauso
+        ax_, ay_ = (pp['aleta0'][0] + pp['aleta1'][0]) / 2, (pp['aleta0'][1] + pp['aleta1'][1]) / 2
+        for dx_, dy_ in ((-5, -4), (0, -6), (5, -4)):
+            L.linea(ax_ + dx_ * .5, ay_ + dy_ * .5, ax_ + dx_, ay_ + dy_, '#fff1c0', 1)
     for lado in (-1, 1):  # apoyabrazos por delante
         L.rect(cx + lado * 30 - 4, 84, 8, SH - 84, '#5a0a12')
         L.rect(cx + lado * 30 - 4, 84, 8, 2, '#d4a72c')
@@ -827,11 +878,11 @@ def rocas(t):
         L.px(px_, py_, '#1a1a20')
         L.px(px_ + 1, py_ - 1, '#6a6a80')
 
-    # Clawd escanea con el teléfono
-    x = 92
+    # Vizcacha: golpea el suelo con la pata (así avisan las vizcachas), levanta el teléfono, escanea con cara de
+    # concentración, se le paran las orejas con el resultado, salta y la cola rebota al caer
+    x = 88
     sube = suave((t - .6) / .4) * (1 - suave((t - 4.4) / .4))
-    der = (lerp(4, 14, sube), lerp(2, -10, sube))
-    hmano = (x + 20 + der[0], FL - 14 + der[1] - 4)
+    der = (lerp(3, 16, sube), lerp(9, -8, sube))
     salto = 3.6 < t < 4.2
     hs = 20 * math.sin(math.pi * (t - 3.6) / .6) if salto else 0
     if t < .6:
@@ -844,9 +895,15 @@ def rocas(t):
         cara = 'estrellas'
     else:
         cara = 'feliz'
-    clawd(L, x, FL, h=hs, sq=(-.12 if salto else resorte(t - 4.2, .2, 24, 8)), der=der, mano_der='telefono',
-          cara=cara, mira=(2, 0), boca='o' if 2.6 < t < 3.6 else 'abierta' if salto else None,
-          casco=(0, -max(0, hs * .2)), izq=(-6, 6) if not salto else (-10, -16), mano_izq='abierta' if salto else 'puno')
+    orejas = (resorte(t - 2.6, 1, 18, 5) + (1 if 2.6 < t < 3.6 else 0) * .6 if t > 2.6 else 0)
+    golpe = max(clamp(1 - abs(t - .18) / .1, 0, 1), clamp(1 - abs(t - 2.75) / .1, 0, 1))
+    p = vizcacha(L, x, FL, t, h=hs, sq=(-.12 if salto else resorte(t - 4.2, .2, 24, 8)), der=der,
+                 mano_der='telefono', cara=cara, mira=(2, 0), boca='o' if 2.6 < t < 3.6 else 'abierta' if salto else None,
+                 izq=(-4, 9) if not salto else (-10, -16), mano_izq='abierta' if salto else 'puno', orejas=orejas,
+                 cola=resorte(t - 4.2, 1.4, 14, 5) + (-.8 if salto else 0), golpe_pata=golpe)
+    hmano = (p['mano_der'][0] + .5, p['mano_der'][1] - 4)
+    for g0 in (.25, 2.82):
+        polvo(L, x + 9, FL - 1, t - g0, 5, 4, '#b07a4a', .35, .8)
     polvo(L, x, FL - 2, t - 4.2, 3, 8)
     # escaneo: haz, recuadro que se cierra, línea que barre y puntos sobre la roca
     if 1.0 < t < 2.7:
@@ -979,10 +1036,10 @@ def voybus(t):
                 L.disco(wx_ + 8, by + 22 + cab, 4, '#0c0a12')
                 L.rect(wx_ + 3, by + 25 + cab, 10, 1, '#0c0a12')
             L.linea(wx_ + 3, by + 22 + cab, wx_ + 11, by + 10 + cab, '#ffffff', 1, .16)
-        if t > 3.75:  # Clawd ya sentado saluda desde la primera ventana
+        if t > 3.75:  # el pelícano ya sentado saluda desde la primera ventana
             sub = Lienzo(16, 18, '#2c3448')
-            clawd(sub, 8, 26, K=2, sin_patas=True, cara='feliz', boca='abierta', sombra=False,
-                  izq=(-3, -6 + 2 * math.sin(t * 14)), mano_izq='abierta')
+            sub.rect(0, 0, 16, 18, '#ffd27a', .14)
+            pelicano_ventana(sub, 6, 8, t)
             x0 = int(round(bx + 46))
             a, b = max(0, x0), min(SW, x0 + 16)
             if b > a:
@@ -1020,23 +1077,31 @@ def voybus(t):
     L.rect(174, 32, 6, 2, '#fff1c0')
     L.foco(177, 34, 4, 170, 104, 50, '#ffe2b0', .2)
 
-    # Clawd: llega, pide la parada, sube por la puerta
+    # Pelícano: llega anadeando con su mochila, pide la parada desde el teléfono, se sorprende cuando llega la micro,
+    # infla la bolsa del pico de contento, saluda con el ala y sube de un salto
     xc, suelo = 74, 108
     if t < 1.0:
         x = lerp(-30, xc, sale(t))
-        clawd(L, x, suelo, paso=ciclo_paso(x), mira=(2, 0))
+        pelicano(L, x, suelo, t, paso=ciclo_paso(x, 4), mira=(2, 0), bolsa=.3 + .3 * math.sin(t * 20))
     elif t < 2.95:
         tel = 1.1 < t < 2.1
-        cara = 'normal' if t < 2.1 else 'sorpresa' if t < 2.45 else 'feliz'
-        p = clawd(L, xc, suelo, der=(10, -12) if tel else None, mano_der='telefono', cara=cara,
-                  mira=(2, -2) if tel else (3, -1), boca='o' if 2.1 < t < 2.45 else None)
+        llega = 2.1 <= t < 2.45
+        if t < 2.1:
+            cara = 'parpadeo' if 1.6 < t < 1.68 else 'normal'
+        else:
+            cara = 'sorpresa' if llega else 'feliz'
+        ala = (11, -16) if tel else (19, -9 + 5 * math.sin(t * 18)) if t > 2.5 else None
+        bolsa = resorte(t - 2.45, 1, 16, 4) * .5 + .5 if t > 2.45 else resorte(t - 1.0, .4, 20, 6) + .1
+        p = pelicano(L, xc, suelo, t, ala=ala, telefono=tel, cara=cara, mira=(2, -2) if tel else (-2, -1),
+                     bolsa=clamp(bolsa, 0, 1.2), pico_abre=.6 if llega else 0,
+                     sq=resorte(t - 2.1, .08, 28, 7) if t > 2.1 else 0)
         if tel:
-            mx, my = p['mano_der']
+            mx, my = p['ala']
             for k in range(3):
                 u = ((t - 1.2) * 1.5 + k / 3) % 1
                 for j in range(9):
                     a = -1.9 + j * .12
-                    L.px(mx + math.cos(a) * u * 24, my - 8 + math.sin(a) * u * 24, '#6fd3ff', 1 - u)
+                    L.px(mx + 1 + math.cos(a) * u * 24, my - 10 + math.sin(a) * u * 24, '#6fd3ff', 1 - u)
             globo(L, xc - 10, 26, 'SOLICITAR PARADA', '#f2c14e', k=(t - 1.2) / .2)
         if 2.1 <= t < 2.95:
             globo(L, xc - 10, 26, '✓ ENVIADA', '#7be09a', k=(t - 2.1) / .2)
@@ -1045,8 +1110,8 @@ def voybus(t):
         u = (t - 2.95) / .65
         h = math.sin(min(u, .5) * math.pi) * 14 + max(0, u - .5) * 6
         sub = Lienzo(SW, SH, '#ff00ff')
-        clawd(sub, xc - 2, suelo - 4, h=h, sq=-.1 if u < .5 else 0, cara='feliz', boca='abierta', mira=(0, -2),
-              sombra=False)
+        pelicano(sub, xc - 4, suelo - 4, t, h=h, sq=-.1 if u < .5 else 0, cara='feliz', mira=(-2, -2),
+                 ala=(10, -14), bolsa=.8, sombra=False)
         m = (sub.c != (255, 0, 255)).any(axis=2)
         if u > .4 and puerta:
             px_, py_, pw, ph = puerta
