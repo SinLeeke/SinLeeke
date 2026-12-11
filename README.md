@@ -24,7 +24,7 @@ Cada proyecto tiene su propio personaje. Toca una escena para abrir el repositor
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc-toro.gif" width="100%" alt="Un torito con guantes rojos golpea un saco dentro del octágono, resopla y celebra mientras sube el porcentaje de la esquina roja"></a>
+<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc-gato.gif" width="100%" alt="Mi gato tuxedo, dibujado en estilo anime con guantes y shorts rojos, boxea contra un saco dentro del octágono: jab, recto, gancho, esquiva, una ráfaga de golpes y un uppercut con ¡POW!, y celebra mientras sube el porcentaje de la esquina roja"></a>
 
 **Predictor de peleas de UFC**<br>
 Predice el ganador y el método de cada pelea. XGBoost con 66 % de acierto en 628 peleas fuera de muestra, Monte Carlo
@@ -32,7 +32,7 @@ de 10.000 simulaciones y API en FastAPI.<br>
 <sub>Python · XGBoost · SQLite · FastAPI</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/velo"><img src="img/velo-gata.gif" width="100%" alt="Una gata tricolor con audífonos rojos baila al ritmo del ecualizador y salta en el último compás"></a>
+<a href="https://github.com/SinLeeke/velo"><img src="img/velo-gato.gif" width="100%" alt="Mi gato tuxedo, negro con hocico, pechera y patitas blancas, baila con audífonos rojos al ritmo del ecualizador y salta en el último compás"></a>
 
 **Velo**<br>
 Cliente de escritorio para Spotify, con letras sincronizadas, Spotify Connect, visualizador y ecualizador de 10 bandas.
@@ -100,4 +100,4 @@ desierto), clava el ladrillo de hoy; si llevo dos días sin subir nada, se queda
 <sub>[Mis skills para agentes de IA](https://github.com/SinLeeke/skills)</sub>
 </div>
 
-<sub>Los personajes y las escenas están dibujados en código, píxel por píxel: [`fuente/`](fuente). Clawd, el de foreman, es la mascota de Claude Code, de Anthropic.</sub>
+<sub>Las escenas están dibujadas en código, píxel por píxel: [`fuente/`](fuente). Las poses anime del gato boxeador las dibujé con Gemini y se animan en el mismo código. Clawd, el de foreman, es la mascota de Claude Code, de Anthropic.</sub>

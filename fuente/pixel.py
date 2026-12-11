@@ -926,14 +926,40 @@ def globo(L, x, y, texto, col=BLANCO, tinta=INK, esc=1, k=1.0, cola=6):
         L.texto(texto, X + 4 * esc, Y + 3, tinta, esc)
 
 
-def guardar_gif(cuadros, ruta, fps=20, colores=200):
-    """GIF en bucle con una paleta común: los colores no saltan entre cuadros."""
+def guardar_gif(cuadros, ruta, fps=20, colores=200, extra=None):
+    """GIF en bucle con una paleta común: los colores no saltan entre cuadros. `extra`: imágenes (los sprites
+    anime) cuyos colores se reservan aparte en la paleta, para que no se pierdan detalles chicos como los ojos."""
     n = len(cuadros)
     sel = cuadros[::max(1, n // 24)][:24]
     w, h = sel[0].size
     muestra = Image.new('RGB', (w, h * len(sel)))
     for i, c in enumerate(sel):
         muestra.paste(c, (0, i * h))
-    paleta = muestra.quantize(colors=colores, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    reserva = 48 if extra else 0
+    paleta = muestra.quantize(colors=colores - reserva, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    if extra:
+        alto = sum(e.height for e in extra)
+        tira = Image.new('RGB', (max(e.width for e in extra), alto), (0, 0, 0))
+        y = 0
+        for e in extra:
+            tira.paste(e.convert('RGB'), (0, y), e.split()[-1] if e.mode == 'RGBA' else None)
+            y += e.height
+        p2 = tira.quantize(colors=reserva - 16, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        # los colores vivos que ocupan poco (los ojos, por ejemplo) se pierden en el promedio: van aparte,
+        # sin el tono dominante (el rojo de los guantes)
+        hsv = np.asarray(tira.convert('HSV')).reshape(-1, 3).astype(int)
+        rgb = np.asarray(tira).reshape(-1, 3)
+        vivo = (hsv[:, 1] > 90) & (hsv[:, 2] > 90)
+        dominante = np.bincount(hsv[vivo, 0] // 8, minlength=32).argmax() * 8 + 4
+        dist = np.minimum(abs(hsv[:, 0] - dominante), 256 - abs(hsv[:, 0] - dominante))
+        raros = rgb[vivo & (dist > 20)]
+        if len(raros) >= 16:
+            p3 = Image.fromarray(raros.reshape(1, -1, 3).astype(np.uint8), 'RGB').quantize(
+                colors=16, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).getpalette()[:48]
+        else:
+            p3 = [0] * 48
+        pal = paleta.getpalette()[:3 * (colores - reserva)] + p2.getpalette()[:3 * (reserva - 16)] + p3
+        paleta = Image.new('P', (1, 1))
+        paleta.putpalette(pal + [0] * (768 - len(pal)))
     q = [c.quantize(palette=paleta, dither=Image.Dither.NONE) for c in cuadros]
     q[0].save(ruta, save_all=True, append_images=q[1:], duration=round(1000 / fps), loop=0, disposal=1)

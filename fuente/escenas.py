@@ -6,9 +6,11 @@ Uso: python fuente/escenas.py            -> escribe img/*.gif e img/btn-*.png
 """
 import math
 import sys
+import numpy as np
 from pathlib import Path
 from PIL import Image
-from personajes import toro, vapor, gata, pinguino, vizcacha, pelicano, pelicano_ventana
+import sprites
+from personajes import gata, pinguino, vizcacha, pelicano, pelicano_ventana
 from pixel import (Lienzo, Azar, clawd, atacamito, pose_martillo, alcance_martillo, ciclo_paso, chispas, polvo, gota, destello,
                    nota, globo, guardar_gif, ancho_texto, lerp, clamp, suave, sale, entra, rebota, resorte, tramo,
                    mezcla, INK, BLANCO, TAU)
@@ -459,14 +461,16 @@ def ufc(t):
     L.rect(0, FL, SW, SH - FL, '#141210')
     L.rect(0, FL, SW, 1, '#4a4540')
 
-    # el combo: jab, jab, recto; respira; jab y recto con POW
-    golpes = [(.5, 'jab'), (.85, 'jab'), (1.35, 'recto'), (2.55, 'jab'), (3.05, 'recto')]
+    # el gato de Juan boxea en estilo anime: guardia que rebota, jab, jab, recto y gancho al saco, esquiva, provoca,
+    # ráfaga de golpes y uppercut con ¡POW!, y celebra. Cada pose sale de la hoja de Gemini (sprites/gato-boxeador)
+    golpes = [(.52, 'jab'), (.85, 'jab'), (1.15, 'recto'), (1.4, 'gancho'), (2.58, 'jab'), (2.66, 'jab'), (2.74, 'jab'),
+              (2.82, 'jab'), (3.05, 'recto')]
     x = 92
     gx0 = 145
-    giro = sum((.25 if k == 'recto' else .09) * math.exp(-(t - g) * 3) * math.sin((t - g) * 9)
+    giro = sum((.25 if k == 'recto' else .17 if k == 'gancho' else .09) * math.exp(-(t - g) * 3) * math.sin((t - g) * 9)
                for g, k in golpes if t >= g)
-    giro += sum((.25 if k == 'recto' else .09) * math.exp(-(t + D - g) * 3) * math.sin((t + D - g) * 9)
-                for g, k in golpes)  # lo que quedaba meciéndose de la vuelta anterior
+    giro += sum((.25 if k == 'recto' else .17 if k == 'gancho' else .09) * math.exp(-(t + D - g) * 3)
+                * math.sin((t + D - g) * 9) for g, k in golpes)  # lo que quedaba meciéndose de la vuelta anterior
     # saco colgado de la cadena
     px_, py_ = gx0, 8
     for j in range(6):
@@ -481,55 +485,54 @@ def ufc(t):
         L.rect(cx + w / 2 - 3, top + j * math.cos(giro), 3, 2, '#7a0c18' if col != '#1a1416' else col)
     L.texto('UFC', px_ + math.sin(giro) * 36, top + 18, '#ffd65a', 1, 'centro')
 
-    # Toro: guardia que rebota, combos al saco, resopla y escarba entre combos, y celebra el ¡POW!
-    der, izq, cara, lean, boca, prot = (5, -3), (13, 1), 'decidido', 0, None, False
-    rebote = abs(math.sin(t * TAU * 2)) * 2
-    mira = (2, 0)
-    for g, k in golpes:
-        e = t - g + .08
-        if 0 <= e < .32:
-            ext = sale(e / .08) if e < .08 else 1 - suave((e - .14) / .18) if e > .14 else 1
-            alcance = 36 if k == 'recto' else 30
-            der = (lerp(5, alcance, ext), lerp(-3, -6, ext))
-            izq = (lerp(13, 10, ext), lerp(1, -6, ext))  # la otra mano sube a cubrir
-            lean = round(ext * (3 if k == 'recto' else 1))
-            cara, prot = 'esfuerzo', True
-            rebote = 0
-    # entre combos: mira al saco, resopla y escarba la lona con la pata
-    if 1.7 < t < 2.45:
-        rebote *= .3
-        mira = (3, 1)
-        if 2.05 < t < 2.4:
-            lean = -1
-    # después del ¡POW!: levanta el guante, salta y vuelve a la guardia
-    fiesta = suave((t - 3.3) / .12) * (1 - suave((t - 3.8) / .15)) if 3.3 < t < 3.95 else 0
-    if fiesta > 0:
-        izq = (lerp(izq[0], 4, fiesta), lerp(izq[1], -34, fiesta))
-        der = (lerp(der[0], 8, fiesta), lerp(der[1], -12, fiesta))
-        cara, boca, prot = ('feliz', 'abierta', False) if fiesta > .5 else (cara, boca, prot)
-        rebote = 6 * math.sin(math.pi * clamp((t - 3.35) / .35, 0, 1)) * fiesta
-    if .2 < t < .28 or 2.7 < t < 2.78:
-        cara = 'parpadeo'
-    p = toro(L, x, FL, t, h=rebote, sq=-rebote * .01, der=der, izq=izq, cara=cara, lean=lean, mira=mira, boca=boca,
-             protector=prot, sudor=clamp(1 - abs(t - 2.2) / .5, 0, 1))
-    nx, ny = p['nariz']
-    vapor(L, nx + 3, ny, t - 1.78)
-    vapor(L, nx + 3, ny, t - 3.9 + D if t < 1 else t - 3.9)
-    if 2.05 < t < 2.4:  # escarba: la pata de atrás raspa y levanta tierra
-        polvo(L, x - 12, FL - 1, (t - 2.05) % .17, 7, 5, '#6a5a4a', .3, 1.4)
+    pose, desde, previa = GATO_SEC[0][1], 0.0, None
+    for k, (tk, pk) in enumerate(GATO_SEC):
+        if t >= tk:
+            pose, desde, previa = pk, tk, GATO_SEC[k - 1][1] if k else GATO_SEC[-1][1]
+    edad = t - desde
+    dx, h = 0.0, 0.0
+    if pose in (0, 1):  # guardia: rebota en la punta de los pies
+        h = abs(math.sin(t * TAU * 2.5)) * 2
+    if pose in (3, 5, 6, 10):  # el golpe empuja el cuerpo hacia el saco
+        dx = 3 * math.exp(-edad * 10)
+    if pose == 7:  # esquiva: se va atrás
+        dx = -5 * suave(min(1, edad / .1))
+    if pose == 9:  # provoca: se mece
+        h = abs(math.sin(edad * 9)) * 1.5
+    if pose == 8:  # uppercut: se mete bajo el saco y salta
+        h = 14 * math.sin(math.pi * clamp(edad / .28, 0, 1))
+        dx = 16 * sale(clamp(edad / .08, 0, 1)) * (1 - suave(clamp((edad - .2) / .1, 0, 1)))
+    if pose == 11:  # celebra: saltitos
+        h = 6 * abs(math.sin(edad * 11)) * (1 - clamp(edad / .55, 0, 1) * .5)
+    estir = resorte(edad, .07, 30, 9)  # squash & stretch en cada cambio de pose
+    sx, sy = 1 - estir * .5, 1 + estir
+    if pose == 10:  # ráfaga: tiembla
+        dx += math.sin(t * 90) * 1.2
+    L.elipse(x + dx, FL, 15 * (1 - h / 40), 2.2, '#000000', .45)
+    estela = previa if edad < .06 and previa != pose and pose in (3, 5, 6, 8, 10) else None
+
+    def gato(cuadro_, esc, off):
+        X, S = (x + dx) * esc + off[0], (FL - h) * esc + off[1]
+        if estela is not None:
+            sprites.pegar(cuadro_, 'gato-boxeador.webp', 4, 3, estela, X - 4 * esc, S, GATO_ESC, alfa=.35)
+        sprites.pegar(cuadro_, 'gato-boxeador.webp', 4, 3, pose, X, S, GATO_ESC, sx=sx, sy=sy)
+
+    L.capas = [gato]
+    for g, k in golpes:  # gotas de sudor que saltan por detrás del gato
+        gota(L, x + 14, FL - 54, t - g - .05, 30)
+        gota(L, x - 2, FL - 56, t - g - .1, -25)
+    marcar_frente(L)
     for g, k in golpes:
         e = t - g
         if 0 <= e < .12:
             hx_ = gx0 - 10
             L.brillo(hx_, 52, 16, '#ffffff', .9 * (1 - e / .12))
             for a in (-.6, 0, .6):
-                L.linea(hx_ - 4, 52 + a * 8, hx_ - 12, 52 + a * 14, '#ffffff', 1, 1 - e / .12)
+                L.linea(hx_ + 2, 52 + a * 8, hx_ + 10, 52 + a * 14, '#ffffff', 1, 1 - e / .12)
             if k == 'recto':
                 L.off = (round(resorte(e, 2, 60, 10)), 0)
         if k == 'recto':
-            pop(L, '¡POW!', gx0 - 20, 32, e - .02, '#ffd65a', 2, .55)
-        gota(L, x + 20, FL - 46, e - .05, 30)
-        gota(L, x - 10, FL - 48, e - .1, -25)
+            pop(L, '¡POW!', gx0 - 20, 30, e - .02, '#ffd65a', 2, .55)
 
     # pronóstico y Monte Carlo
     panel(L, 4, 4, 84, 26, '#ff5a64')
@@ -550,8 +553,16 @@ def ufc(t):
     for _ in range(4):  # simulaciones que caen en su columna
         j = 0 if R() < .58 else 1 if R() < .2 else 2
         L.px(155 + j * 14 + R() * 8, 84 + R() * 6, ('#ffd65a', '#c792ea', '#89ddff')[j])
+    cerrar_frente(L)
     L.vineta(.35)
     return L, D
+
+
+GATO_ESC = .39
+# (desde cuándo, qué pose de la hoja): 0 guardia, 1 guardia baja, 2 carga jab, 3 jab, 4 carga recto, 5 recto,
+# 6 gancho, 7 esquiva, 8 uppercut, 9 provoca, 10 ráfaga, 11 celebra
+GATO_SEC = [(0, 0), (.15, 1), (.3, 0), (.42, 2), (.5, 3), (.66, 0), (.74, 2), (.82, 3), (.98, 4), (1.12, 5), (1.36, 6),
+            (1.55, 1), (1.7, 7), (2.0, 9), (2.45, 1), (2.55, 10), (2.92, 4), (3.02, 8), (3.3, 11), (3.85, 0)]
 
 
 # ---------------------------------------------------------------- Velo
@@ -1144,16 +1155,51 @@ def boton(texto, color):
 
 # Cada GIF lleva el nombre de su personaje: si el personaje cambia, cambia el nombre del archivo y GitHub no puede
 # seguir mostrando la versión vieja desde su caché.
-ARCHIVO = {'portada': 'portada-atacamito', 'foreman': 'foreman', 'ufc': 'ufc-toro', 'velo': 'velo-gata',
+ARCHIVO = {'portada': 'portada-atacamito', 'foreman': 'foreman', 'ufc': 'ufc-gato', 'velo': 'velo-gato',
            'teatro': 'teatro-pinguino', 'rocas': 'rocas-vizcacha', 'voybus': 'voybus-pelicano'}
+
+
+def marcar_frente(L):
+    """Desde aquí lo que se dibuje queda delante de los sprites (golpes, ¡POW!, chispas)."""
+    L._antes = L.c.copy()
+
+
+def cerrar_frente(L):
+    L.frente = np.any(L.c != L._antes, axis=2)
+
+
+def cuadro(fn, t, esc):
+    """Escala la escena pixel y pega encima los sprites anime (L.capas), dejando delante lo marcado como frente."""
+    L, _ = fn(t)
+    im = L.imagen(esc)
+    capas = getattr(L, 'capas', None)
+    if not capas:
+        return im
+    base = im.convert('RGBA')
+    off = (round(L.off[0]) * esc, round(L.off[1]) * esc)
+    for capa in capas:
+        capa(base, esc, off)
+    base = base.convert('RGB')
+    frente = getattr(L, 'frente', None)
+    if frente is not None:
+        m = np.repeat(np.repeat(frente, esc, axis=0), esc, axis=1)
+        m = np.roll(m, (off[1], off[0]), axis=(0, 1))
+        a = np.asarray(base).copy()
+        a[m] = np.asarray(im)[m]
+        base = Image.fromarray(a, 'RGB')
+    return base
+
+
+CON_SPRITES = {'ufc': ('gato-boxeador.webp', 4, 3)}  # escenas con poses anime: más colores en la paleta
 
 
 def render(nombre, hoja=False):
     fn, esc = ESCENAS[nombre]
     _, D = fn(0)
     n = round(D * FPS)
-    cuadros = [fn(i / FPS)[0].imagen(esc) for i in range(n)]
-    guardar_gif(cuadros, RAIZ / 'img' / f'{ARCHIVO[nombre]}.gif', FPS)
+    cuadros = [cuadro(fn, i / FPS, esc) for i in range(n)]
+    extra = [im for im, _ in sprites.poses(*CON_SPRITES[nombre])] if nombre in CON_SPRITES else None
+    guardar_gif(cuadros, RAIZ / 'img' / f'{ARCHIVO[nombre]}.gif', FPS, 256 if extra else 200, extra)
     if hoja:
         (RAIZ / 'fuente' / 'hojas').mkdir(exist_ok=True)
         sel = cuadros[::max(1, n // 12)][:12]
