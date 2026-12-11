@@ -1142,12 +1142,18 @@ def boton(texto, color):
     return L.imagen(3)
 
 
+# Cada GIF lleva el nombre de su personaje: si el personaje cambia, cambia el nombre del archivo y GitHub no puede
+# seguir mostrando la versión vieja desde su caché.
+ARCHIVO = {'portada': 'portada-atacamito', 'foreman': 'foreman', 'ufc': 'ufc-toro', 'velo': 'velo-gata',
+           'teatro': 'teatro-pinguino', 'rocas': 'rocas-vizcacha', 'voybus': 'voybus-pelicano'}
+
+
 def render(nombre, hoja=False):
     fn, esc = ESCENAS[nombre]
     _, D = fn(0)
     n = round(D * FPS)
     cuadros = [fn(i / FPS)[0].imagen(esc) for i in range(n)]
-    guardar_gif(cuadros, RAIZ / 'img' / f'{nombre}.gif', FPS)
+    guardar_gif(cuadros, RAIZ / 'img' / f'{ARCHIVO[nombre]}.gif', FPS)
     if hoja:
         (RAIZ / 'fuente' / 'hojas').mkdir(exist_ok=True)
         sel = cuadros[::max(1, n // 12)][:12]

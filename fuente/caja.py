@@ -1,6 +1,6 @@
 """Caja de herramientas: Atacamito saca cada tecnología de la caja y la lanza a su categoría.
 
-Uso: python fuente/caja.py [--hoja]  -> img/caja.gif (y fuente/hojas/caja.png para revisar)
+Uso: python fuente/caja.py [--hoja]  -> img/caja-atacamito.gif (y fuente/hojas/caja.png para revisar)
 """
 import math
 import sys
@@ -166,7 +166,7 @@ def escena(t):
 def main(hoja=False):
     n = round(D * FPS)
     cuadros = [escena(i / FPS).imagen(2) for i in range(n)]
-    guardar_gif(cuadros, RAIZ / 'img' / 'caja.gif', FPS)
+    guardar_gif(cuadros, RAIZ / 'img' / 'caja-atacamito.gif', FPS)
     if hoja:
         sel = cuadros[::n // 9][:9]
         w, h = sel[0].size

@@ -22,9 +22,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Subir el muro si cambió
         run: |
-          if git diff --quiet img/muro.gif; then exit 0; fi
+          if git diff --quiet img/muro-atacamito.gif; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
-          git add img/muro.gif
+          git add img/muro-atacamito.gif
           git commit -m "Muro de contribuciones del $(date +%d-%m-%Y)"
           git push

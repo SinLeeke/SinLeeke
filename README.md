@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://sinleeke.github.io"><img src="img/portada.gif" width="828" alt="Atacamito, una piedrita verde con casco de minero, clava el letrero de Juan José Gómez: desarrollo, datos y agentes de IA, UCN, Antofagasta, Chile"></a>
+<a href="https://sinleeke.github.io"><img src="img/portada-atacamito.gif" width="828" alt="Atacamito, una piedrita verde con casco de minero, clava el letrero de Juan José Gómez: desarrollo, datos y agentes de IA, UCN, Antofagasta, Chile"></a>
 
 <br>
 
@@ -24,7 +24,7 @@ Cada proyecto tiene su propio personaje. Toca una escena para abrir el repositor
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc.gif" width="100%" alt="Un torito con guantes rojos golpea un saco dentro del octágono, resopla y celebra mientras sube el porcentaje de la esquina roja"></a>
+<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc-toro.gif" width="100%" alt="Un torito con guantes rojos golpea un saco dentro del octágono, resopla y celebra mientras sube el porcentaje de la esquina roja"></a>
 
 **Predictor de peleas de UFC**<br>
 Predice el ganador y el método de cada pelea. XGBoost con 66 % de acierto en 628 peleas fuera de muestra, Monte Carlo
@@ -32,7 +32,7 @@ de 10.000 simulaciones y API en FastAPI.<br>
 <sub>Python · XGBoost · SQLite · FastAPI</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/velo"><img src="img/velo.gif" width="100%" alt="Una gata tricolor con audífonos rojos baila al ritmo del ecualizador y salta en el último compás"></a>
+<a href="https://github.com/SinLeeke/velo"><img src="img/velo-gata.gif" width="100%" alt="Una gata tricolor con audífonos rojos baila al ritmo del ecualizador y salta en el último compás"></a>
 
 **Velo**<br>
 Cliente de escritorio para Spotify, con letras sincronizadas, Spotify Connect, visualizador y ecualizador de 10 bandas.
@@ -42,7 +42,7 @@ Instalador para Windows.<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://sinleeke.github.io/#proyectos"><img src="img/teatro.gif" width="100%" alt="Un pingüino de Humboldt con humita mira la obra con binoculares desde la butaca D5 y aplaude al final"></a>
+<a href="https://sinleeke.github.io/#proyectos"><img src="img/teatro-pinguino.gif" width="100%" alt="Un pingüino de Humboldt con humita mira la obra con binoculares desde la butaca D5 y aplaude al final"></a>
 
 **Teatro La Divine**<br>
 Venta de entradas para un cliente real, en un equipo de 4. Bloqueo de asientos durante el pago y vista 3D desde la
@@ -50,7 +50,7 @@ butaca.<br>
 <sub>React · TypeScript · ASP.NET Core · PostgreSQL · Three.js</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://sinleeke.github.io/#proyectos"><img src="img/rocas.gif" width="100%" alt="Una vizcacha con chaleco de geóloga apunta su teléfono a una roca del desierto y la app la reconoce como basalto"></a>
+<a href="https://sinleeke.github.io/#proyectos"><img src="img/rocas-vizcacha.gif" width="100%" alt="Una vizcacha con chaleco de geóloga apunta su teléfono a una roca del desierto y la app la reconoce como basalto"></a>
 
 **Rocas**<br>
 App móvil que reconoce rocas con la cámara. Hice el backend y la app: colección, logros y modo invitado que conserva
@@ -60,7 +60,7 @@ el progreso al registrarse.<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Hunter-G23/VoyBusProyect"><img src="img/voybus.gif" width="100%" alt="Un pelícano con mochila pide la parada desde el teléfono, la micro se detiene y él saluda desde la ventana"></a>
+<a href="https://github.com/Hunter-G23/VoyBusProyect"><img src="img/voybus-pelicano.gif" width="100%" alt="Un pelícano con mochila pide la parada desde el teléfono, la micro se detiene y él saluda desde la ventana"></a>
 
 **VoyBus**<br>
 App de buses para Antofagasta: el pasajero pide su parada y el conductor la recibe. Datos GTFS, ingreso con Google y
@@ -85,13 +85,13 @@ vuelve a dibujar todas las noches. Atacamito, una piedrita de atacamita (el mine
 desierto), clava el ladrillo de hoy; si llevo dos días sin subir nada, se queda dormido.
 
 <div align="center">
-<img src="img/muro.gif" width="828" alt="Muro de contribuciones de las últimas 30 semanas, con Atacamito martillando el ladrillo de hoy">
+<img src="img/muro-atacamito.gif" width="828" alt="Muro de contribuciones de las últimas 30 semanas, con Atacamito martillando el ladrillo de hoy">
 </div>
 
 ## Con qué trabajo
 
 <div align="center">
-<img src="img/caja.gif" width="828" alt="Atacamito saca de su caja de herramientas: Python, Java, C++, TypeScript y SQL; React, Tailwind, ASP.NET Core, FastAPI, Express y JWT; React Native, Expo, TanStack Query y Reanimated; PostgreSQL, SQLite, PL/SQL, scraping, XGBoost y Monte Carlo; Claude Code, Codex, Antigravity, skills y hooks; Git, Docker, Linux, Postman y Playwright">
+<img src="img/caja-atacamito.gif" width="828" alt="Atacamito saca de su caja de herramientas: Python, Java, C++, TypeScript y SQL; React, Tailwind, ASP.NET Core, FastAPI, Express y JWT; React Native, Expo, TanStack Query y Reanimated; PostgreSQL, SQLite, PL/SQL, scraping, XGBoost y Monte Carlo; Claude Code, Codex, Antigravity, skills y hooks; Git, Docker, Linux, Postman y Playwright">
 
 <br><br>
 
