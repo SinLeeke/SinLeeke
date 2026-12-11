@@ -194,7 +194,7 @@ def main():
     hoy = dt.date.fromisoformat(dias[-1]['date']).strftime('%d-%m-%Y')
     seguidos = (guardado or {}).get('racha') or racha(dias)
     cuadros = [escena(i / FPS, semanas, total, seguidos, dormido, hoy).imagen(2) for i in range(round(D * FPS))]
-    guardar_gif(cuadros, RAIZ / 'img' / 'muro.gif', FPS)
+    guardar_gif(cuadros, RAIZ / 'img' / 'muro-atacamito.gif', FPS)
     print(f'muro: {total} contribuciones, racha {seguidos}, {"durmiendo" if dormido else "trabajando"}')
 
 
