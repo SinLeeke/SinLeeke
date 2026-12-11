@@ -1,8 +1,9 @@
-"""El muro de Clawd: las contribuciones de las últimas 30 semanas, ladrillo por ladrillo.
+"""El muro de Atacamito: las contribuciones de las últimas 30 semanas, ladrillo por ladrillo.
 
 Cada día es un ladrillo (más claro cuanto más trabajo hubo). El muro se levanta columna por columna, la grúa baja el
-ladrillo de hoy, Clawd lo clava y celebra. Si no hubo contribuciones ni hoy ni ayer, se queda dormido arriba del muro.
+ladrillo de hoy, Atacamito lo clava y celebra. Si no hubo contribuciones ni hoy ni ayer, se queda dormido arriba del muro.
 Lo corre .github/workflows/muro.yml una vez al día. Localmente: GH_TOKEN=$(gh auth token) python fuente/muro.py
+o, sin token, desde un JSON guardado: python fuente/muro.py --datos muro.json
 """
 import datetime as dt
 import json
@@ -11,7 +12,7 @@ import os
 import sys
 import urllib.request
 from pathlib import Path
-from pixel import (Lienzo, clawd, pose_martillo, chispas, polvo, globo, guardar_gif, ancho_texto, lerp, sale, suave,
+from pixel import (Lienzo, atacamito, pose_martillo, chispas, polvo, globo, guardar_gif, ancho_texto, lerp, sale, suave,
                    resorte, mezcla)
 from escenas import cielo, estrellas, luna, ciudad, grua, viga, placa, panel, iris, motas
 
@@ -128,13 +129,13 @@ def escena(t, semanas, total, seguidos, dormido, hoy):
 
     xc, suelo = xu + 5 - 41, top
     if dormido:
-        clawd(L, xu - 14, suelo, sentado=True, cara='dormido', casco=(0, 4))
+        atacamito(L, xu - 14, suelo, sentado=True, cara='dormido', casco=(0, 4))
         for k in range(3):
             u = (t / D * 3 + k / 3) % 1
             L.texto('Z', xu - 4 + k * 4 + u * 8, suelo - 26 - u * 18, '#c9d0ff', 1 + (u > .5), a=1 - u)
         L.texto('A DORMIR, MAÑANA SEGUIMOS', W / 2, 26, '#8c95a8', 1, 'centro')
     else:
-        # el ladrillo de hoy: cuelga del gancho, queda arriba de la columna, Clawd lo clava y baja a su lugar
+        # el ladrillo de hoy: cuelga del gancho, queda arriba de la columna, Atacamito lo clava y baja a su lugar
         if t < 2.8:
             ladrillo(L, gx - 5.5, yg + 10, tono_hoy)
         elif t < 3.9:
@@ -145,12 +146,12 @@ def escena(t, semanas, total, seguidos, dormido, hoy):
         hombro = (xc + 20, suelo - 14)
         th = math.atan2(top - 6 - hombro[1], xu + 5 - hombro[0])
         if t < 2.4:
-            clawd(L, xc, suelo, martillo=pose_martillo(0, th), cara='parpadeo' if .8 < t < .9 else 'normal',
+            atacamito(L, xc, suelo, martillo=pose_martillo(0, th), cara='parpadeo' if .8 < t < .9 else 'normal',
                   mira=(2, -2) if t > 1.2 else (0, 0))
         elif t < 3.8:
             ph = (t - 2.4) / .7
             e = min([t - g for g in golpes if t >= g] or [9])
-            clawd(L, xc, suelo, martillo=pose_martillo(min(ph, 2), th), estela=pose_martillo(min(ph, 2) - .07, th),
+            atacamito(L, xc, suelo, martillo=pose_martillo(min(ph, 2), th), estela=pose_martillo(min(ph, 2) - .07, th),
                   cara='esfuerzo' if .3 < ph % 1 < .75 else 'decidido', mira=(2, 0), sq=resorte(e, .1, 26, 8),
                   casco=(0, -max(0, resorte(e, 3, 24, 7))))
             for i, g in enumerate(golpes):
@@ -162,7 +163,7 @@ def escena(t, semanas, total, seguidos, dormido, hoy):
             h = 18 * math.sin(math.pi * u) if 0 < u < 1 else 0
             sq = .2 if 4.1 < t < 4.2 else -.12 if 0 < u < 1 else resorte(t - 4.7, .18, 24, 8)
             w = math.sin(t * 14)
-            clawd(L, xc, suelo, h=h, sq=sq, martillo=pose_martillo(0, th), cara='feliz', boca='abierta',
+            atacamito(L, xc, suelo, h=h, sq=sq, martillo=pose_martillo(0, th), cara='feliz', boca='abierta',
                   izq=(-12 + w * 3, -18), mano_izq='abierta', casco=(0, -max(0, h * .2)))
             polvo(L, xc, suelo - 2, t - 4.7, 4, 8)
             globo(L, xc - 76, suelo - 74, '¡A SEGUIR!', esc=2, k=(t - 4.25) / .2, cola=70)
@@ -179,12 +180,19 @@ def escena(t, semanas, total, seguidos, dormido, hoy):
 
 
 def main():
-    total, semanas = contribuciones()
+    # Sin token se puede dibujar desde un JSON guardado: python fuente/muro.py --datos muro.json
+    # ({"total": n, "semanas": [[{"date", "contributionCount", "contributionLevel"}, ...], ...], "racha": n opcional})
+    guardado = None
+    if '--datos' in sys.argv:
+        guardado = json.loads(Path(sys.argv[sys.argv.index('--datos') + 1]).read_text())
+        total, semanas = guardado['total'], guardado['semanas']
+    else:
+        total, semanas = contribuciones()
     semanas = semanas[-SEMANAS:]
     dias = [d for s in semanas for d in s]
     dormido = all(d['contributionCount'] == 0 for d in dias[-2:])
     hoy = dt.date.fromisoformat(dias[-1]['date']).strftime('%d-%m-%Y')
-    seguidos = racha(dias)
+    seguidos = (guardado or {}).get('racha') or racha(dias)
     cuadros = [escena(i / FPS, semanas, total, seguidos, dormido, hoy).imagen(2) for i in range(round(D * FPS))]
     guardar_gif(cuadros, RAIZ / 'img' / 'muro.gif', FPS)
     print(f'muro: {total} contribuciones, racha {seguidos}, {"durmiendo" if dormido else "trabajando"}')

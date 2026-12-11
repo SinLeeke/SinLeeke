@@ -1,4 +1,4 @@
-"""Caja de herramientas: Clawd saca cada tecnología de la caja y la lanza a su categoría.
+"""Caja de herramientas: Atacamito saca cada tecnología de la caja y la lanza a su categoría.
 
 Uso: python fuente/caja.py [--hoja]  -> img/caja.gif (y fuente/hojas/caja.png para revisar)
 """
@@ -6,7 +6,7 @@ import math
 import sys
 from pathlib import Path
 from PIL import Image
-from pixel import (Lienzo, clawd, destello, globo, guardar_gif, ancho_texto, lerp, clamp, sale, suave, rebota, resorte,
+from pixel import (Lienzo, atacamito, destello, globo, guardar_gif, ancho_texto, lerp, clamp, sale, suave, rebota, resorte,
                    mezcla, INK, BLANCO)
 from escenas import placa, viga, motas
 
@@ -136,26 +136,26 @@ def escena(t):
     L.rect(bx + 42, by + 2, 2, 20, '#7a0c18')
     L.rect(bx - 3, PISO - 1, 50, 1, '#000000', .4)
 
-    # Clawd saca y lanza, después levanta el pulgar
+    # Atacamito saca y lanza, después levanta el pulgar
     x = 30
     if t < .35:
-        clawd(L, x, PISO, cara='normal', mira=(2, 1), der=(6, 4))
+        atacamito(L, x, PISO, cara='normal', mira=(2, 1), der=(6, 4))
     elif t < fin_lanzar:
         f = ((t - .35) / .075) % 1
         der = (lerp(18, 12, f), lerp(6, -18, sale(f))) if f < .6 else (lerp(12, 18, (f - .6) / .4), lerp(-18, 6, (f - .6) / .4))
         izq = (-6, 4 + math.sin(t * 9))
-        clawd(L, x, PISO, der=der, izq=izq, mano_der='puno' if f < .5 else 'abierta', cara='decidido' if f < .5 else 'feliz',
+        atacamito(L, x, PISO, der=der, izq=izq, mano_der='puno' if f < .5 else 'abierta', cara='decidido' if f < .5 else 'feliz',
               mira=(3, -2), sq=.04 * math.sin(f * math.tau), casco=(0, -abs(math.sin(f * math.pi)) * 1.5))
     else:
         e = t - fin_lanzar
         if e < .45:
             u = e / .45
             h = 16 * math.sin(math.pi * u)
-            clawd(L, x, PISO, h=h, sq=-.12, cara='estrellas', boca='abierta', der=(10, -18), izq=(-10, -18),
+            atacamito(L, x, PISO, h=h, sq=-.12, cara='estrellas', boca='abierta', der=(10, -18), izq=(-10, -18),
                   mano_der='abierta', mano_izq='abierta', casco=(0, -h * .2))
         else:
             w = math.sin(t * 12)
-            clawd(L, x, PISO, sq=resorte(e - .45, .2, 24, 8), cara='feliz', boca='sonrisa',
+            atacamito(L, x, PISO, sq=resorte(e - .45, .2, 24, 8), cara='feliz', boca='sonrisa',
                   der=(8 + w * 2, -16), mano_der='abierta', mira=(2, 0))
             if t < D - .5:
                 globo(L, x - 24, PISO - 76, '¡TODO LISTO!', k=(e - .5) / .2, cola=26)

@@ -1,11 +1,12 @@
 <div align="center">
 
-<a href="https://sinleeke.github.io"><img src="img/portada.gif" width="828" alt="Clawd con casco de obra clava el letrero de Juan José Gómez: desarrollo, datos y agentes de IA, UCN, Antofagasta, Chile"></a>
+<a href="https://sinleeke.github.io"><img src="img/portada.gif" width="828" alt="Atacamito, una piedrita verde con casco de minero, clava el letrero de Juan José Gómez: desarrollo, datos y agentes de IA, UCN, Antofagasta, Chile"></a>
 
 <br>
 
-Estudio Ingeniería en Computación e Informática en la UCN, en Antofagasta. Hago apps completas: backend, web, móvil y
-modelos de datos. Trabajo a diario con agentes de IA y armo mis propias herramientas para coordinarlos.
+Hago apps web y móviles completas. Mi proyecto favorito es un predictor de UFC que acierta 2 de cada 3 peleas.
+
+**¿Tienes una práctica? [Escríbeme](mailto:juanjose.gomezvergara@gmail.com).**
 
 <br>
 
@@ -18,12 +19,12 @@ modelos de datos. Trabajo a diario con agentes de IA y armo mis propias herramie
 
 ## La obra
 
-Clawd trabaja en cada proyecto. Toca una escena para abrir el repositorio o la demo.
+Cada proyecto tiene su propio personaje. Toca una escena para abrir el repositorio o la demo.
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc.gif" width="100%" alt="Clawd con guantes golpea un saco dentro de un octágono mientras sube el porcentaje de la esquina roja"></a>
+<a href="https://github.com/SinLeeke/ufcpredictionmodel"><img src="img/ufc.gif" width="100%" alt="Un torito con guantes rojos golpea un saco dentro del octágono, resopla y celebra mientras sube el porcentaje de la esquina roja"></a>
 
 **Predictor de peleas de UFC**<br>
 Predice el ganador y el método de cada pelea. XGBoost con 66 % de acierto en 628 peleas fuera de muestra, Monte Carlo
@@ -31,7 +32,7 @@ de 10.000 simulaciones y API en FastAPI.<br>
 <sub>Python · XGBoost · SQLite · FastAPI</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/velo"><img src="img/velo.gif" width="100%" alt="Clawd con audífonos mueve la cabeza al ritmo de un ecualizador"></a>
+<a href="https://github.com/SinLeeke/velo"><img src="img/velo.gif" width="100%" alt="Una gata tricolor con audífonos rojos baila al ritmo del ecualizador y salta en el último compás"></a>
 
 **Velo**<br>
 Cliente de escritorio para Spotify, con letras sincronizadas, Spotify Connect, visualizador y ecualizador de 10 bandas.
@@ -41,7 +42,7 @@ Instalador para Windows.<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://sinleeke.github.io/#proyectos"><img src="img/teatro.gif" width="100%" alt="Clawd sentado entre las butacas de un teatro aplaude mientras corre el bloqueo del asiento"></a>
+<a href="https://sinleeke.github.io/#proyectos"><img src="img/teatro.gif" width="100%" alt="Un pingüino de Humboldt con humita mira la obra con binoculares desde la butaca D5 y aplaude al final"></a>
 
 **Teatro La Divine**<br>
 Venta de entradas para un cliente real, en un equipo de 4. Bloqueo de asientos durante el pago y vista 3D desde la
@@ -49,7 +50,7 @@ butaca.<br>
 <sub>React · TypeScript · ASP.NET Core · PostgreSQL · Three.js</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://sinleeke.github.io/#proyectos"><img src="img/rocas.gif" width="100%" alt="Clawd apunta su teléfono a una roca en el desierto y la app la reconoce como basalto"></a>
+<a href="https://sinleeke.github.io/#proyectos"><img src="img/rocas.gif" width="100%" alt="Una vizcacha con chaleco de geóloga apunta su teléfono a una roca del desierto y la app la reconoce como basalto"></a>
 
 **Rocas**<br>
 App móvil que reconoce rocas con la cámara. Hice el backend y la app: colección, logros y modo invitado que conserva
@@ -59,7 +60,7 @@ el progreso al registrarse.<br>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://github.com/Hunter-G23/VoyBusProyect"><img src="img/voybus.gif" width="100%" alt="Clawd pide parada y el bus de noche se detiene a recogerlo"></a>
+<a href="https://github.com/Hunter-G23/VoyBusProyect"><img src="img/voybus.gif" width="100%" alt="Un pelícano con mochila pide la parada desde el teléfono, la micro se detiene y él saluda desde la ventana"></a>
 
 **VoyBus**<br>
 App de buses para Antofagasta: el pasajero pide su parada y el conductor la recibe. Datos GTFS, ingreso con Google y
@@ -67,7 +68,7 @@ pruebas e2e.<br>
 <sub>React Native · Expo · Express 5 · GTFS · Playwright</sub>
 </td>
 <td width="50%" valign="top">
-<a href="https://github.com/SinLeeke/foreman"><img src="img/foreman.gif" width="100%" alt="Clawd con casco martilla un bloque de código mientras baja la cuota"></a>
+<a href="https://github.com/SinLeeke/foreman"><img src="img/foreman.gif" width="100%" alt="Clawd, la mascota de Claude Code, martilla un bloque de código y se lo pasa al agente que todavía tiene cuota"></a>
 
 **foreman**<br>
 Reparte el trabajo de programación entre varios agentes de IA según el rol de cada tarea y la cuota que le queda a
@@ -80,16 +81,17 @@ cada suscripción.<br>
 ## El muro
 
 Cada ladrillo es un día de las últimas 30 semanas, y es más claro cuanto más trabajo hubo ese día. Una GitHub Action lo
-vuelve a dibujar todas las noches: Clawd clava el ladrillo de hoy, y si llevo dos días sin subir nada se queda dormido.
+vuelve a dibujar todas las noches. Atacamito, una piedrita de atacamita (el mineral verde que lleva el nombre del
+desierto), clava el ladrillo de hoy; si llevo dos días sin subir nada, se queda dormido.
 
 <div align="center">
-<img src="img/muro.gif" width="828" alt="Muro de contribuciones de las últimas 30 semanas, con Clawd martillando el ladrillo de hoy">
+<img src="img/muro.gif" width="828" alt="Muro de contribuciones de las últimas 30 semanas, con Atacamito martillando el ladrillo de hoy">
 </div>
 
 ## Con qué trabajo
 
 <div align="center">
-<img src="img/caja.gif" width="828" alt="Clawd saca de su caja de herramientas: Python, Java, C++, TypeScript y SQL; React, Tailwind, ASP.NET Core, FastAPI, Express y JWT; React Native, Expo, TanStack Query y Reanimated; PostgreSQL, SQLite, PL/SQL, scraping, XGBoost y Monte Carlo; Claude Code, Codex, Antigravity, skills y hooks; Git, Docker, Linux, Postman y Playwright">
+<img src="img/caja.gif" width="828" alt="Atacamito saca de su caja de herramientas: Python, Java, C++, TypeScript y SQL; React, Tailwind, ASP.NET Core, FastAPI, Express y JWT; React Native, Expo, TanStack Query y Reanimated; PostgreSQL, SQLite, PL/SQL, scraping, XGBoost y Monte Carlo; Claude Code, Codex, Antigravity, skills y hooks; Git, Docker, Linux, Postman y Playwright">
 
 <br><br>
 
@@ -98,4 +100,4 @@ vuelve a dibujar todas las noches: Clawd clava el ladrillo de hoy, y si llevo do
 <sub>[Mis skills para agentes de IA](https://github.com/SinLeeke/skills)</sub>
 </div>
 
-<sub>Las escenas están dibujadas en código, píxel por píxel: [`fuente/`](fuente). Clawd es la mascota de Claude Code, de Anthropic.</sub>
+<sub>Los personajes y las escenas están dibujados en código, píxel por píxel: [`fuente/`](fuente). Clawd, el de foreman, es la mascota de Claude Code, de Anthropic.</sub>
